@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Works — Architecture Digital Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0a0a0a; --paper: #f5f0e8; --dim: #8a8070;
+    --accent: #c0392b; --accent2: #1a3a5c; --accent4: #6D28D9;
+    --rule: rgba(10,10,10,0.12);
+    --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
+  }
+  html { font-size: 15px; scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.65; min-height: 100vh; }
+  .site-wrapper { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .site-header { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 2.5rem 0 2rem; border-bottom: 1px solid var(--rule); }
+  .site-title { font-family: var(--mono); font-size: 0.72rem; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
+  .site-title span { color: var(--ink); font-weight: 500; }
+  .site-nav { display: flex; gap: 2rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .site-nav a { color: var(--dim); text-decoration: none; transition: color 0.2s; }
+  .site-nav a:hover, .site-nav a.active { color: var(--ink); }
+
+  .page-hero { padding: 5rem 0 3rem; }
+  .page-hero h1 { font-family: var(--sans); font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; }
+  .page-hero h1 em { font-style: normal; font-weight: 500; color: var(--accent4); }
+  .page-hero p { font-size: 0.9rem; color: var(--dim); line-height: 1.7; max-width: 50ch; margin-top: 1rem; }
+
+  .section-chrome { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+  .section-num { font-family: var(--mono); font-size: 0.62rem; color: var(--accent4); letter-spacing: 0.16em; }
+  .section-title-text { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
+  .section-rule { flex: 1; height: 1px; background: var(--rule); }
+
+  .entries { padding: 3rem 0 5rem; border-top: 1px solid var(--rule); }
+
+  /* Project cards — large visual blocks */
+  .works-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0;
+    border: 1px solid var(--rule);
+  }
+  .work-card {
+    padding: 2.5rem 2rem; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    position: relative; text-decoration: none; color: inherit; display: block;
+    transition: background 0.25s; overflow: hidden;
+  }
+  .work-card:nth-child(2n) { border-right: none; }
+  .work-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+    background: var(--accent4); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .work-card:hover { background: rgba(10,10,10,0.02); }
+  .work-card:hover::before { transform: scaleX(1); }
+
+  .work-year { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; color: var(--dim); opacity: 0.55; margin-bottom: 1rem; }
+  .work-type { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent4); margin-bottom: 0.75rem; }
+  .work-title { font-size: 1.2rem; font-weight: 400; line-height: 1.25; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+  .work-desc { font-size: 0.83rem; color: var(--dim); line-height: 1.65; margin-bottom: 1.25rem; }
+
+  .work-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .work-tag {
+    font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 0.2rem 0.55rem; border: 1px solid var(--rule); color: var(--dim);
+  }
+
+  /* Featured / wide card */
+  .work-card.featured {
+    grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    background: rgba(109,40,217,0.02);
+  }
+  .work-card.featured .work-type { color: var(--accent); }
+  .featured-visual {
+    border: 1px solid var(--rule); display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.7rem; color: var(--dim); opacity: 0.4;
+    min-height: 160px; background: rgba(10,10,10,0.015);
+  }
+
+  .site-footer { border-top: 1px solid var(--rule); padding: 2.5rem 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; }
+  .footer-copy { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; color: var(--dim); opacity: 0.6; }
+  .footer-links { display: flex; gap: 1.5rem; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .footer-links a { color: var(--dim); text-decoration: none; }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); }
+
+  @media (max-width: 600px) {
+    .works-grid { grid-template-columns: 1fr; }
+    .work-card { border-right: none; }
+    .work-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+    .site-header { grid-template-columns: 1fr; gap: 1rem; }
+    .site-nav { gap: 1rem; flex-wrap: wrap; }
+    .site-footer { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="site-wrapper">
+
+  <header class="site-header">
+    <div class="site-title"><span>Architecture</span> / Digital Garden</div>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="blogs.html">Blogs</a>
+      <a href="thoughts.html">Thoughts</a>
+      <a href="study.html">Study</a>
+      <a href="works.html" class="active">Works</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <h1><em>Works</em></h1>
+    <p>Projects, prototypes, and built work. Architecture, robotics, computation, and everything in between.</p>
+  </section>
+
+  <section class="entries">
+    <div class="section-chrome">
+      <span class="section-num">01</span>
+      <span class="section-title-text">Projects</span>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="works-grid">
+
+      <!-- ╔══════════════════════════════════════════════╗
+           ║  HOW TO ADD A NEW WORK:                      ║
+           ║  1. Copy an <a class="work-card"> block      ║
+           ║  2. Paste it inside .works-grid              ║
+           ║  3. Update year, type, title, desc, tags     ║
+           ║  For featured: use class="work-card featured"║
+           ╚══════════════════════════════════════════════╝ -->
+
+      <a class="work-card featured" href="#">
+        <div>
+          <div class="work-year">2026</div>
+          <div class="work-type">Robotics · Product</div>
+          <h2 class="work-title">ClawBot — Modular Robotic Arm</h2>
+          <p class="work-desc">A modular desktop robotic arm for architectural fabrication and education. From mechanical design through firmware development to product pitch.</p>
+          <div class="work-tags">
+            <span class="work-tag">Arduino</span>
+            <span class="work-tag">UART</span>
+            <span class="work-tag">Mechanical</span>
+            <span class="work-tag">Product</span>
+          </div>
+        </div>
+        <div class="featured-visual">[ project image / render ]</div>
+      </a>
+
+      <a class="work-card" href="#">
+        <div class="work-year">2026</div>
+        <div class="work-type">Architecture · Theory</div>
+        <h2 class="work-title">Resolution Framework</h2>
+        <p class="work-desc">A triaxial vector model for analyzing architectural resolution — Formal, Structural, Semantic axes defining eight named positions.</p>
+        <div class="work-tags">
+          <span class="work-tag">Theory</span>
+          <span class="work-tag">Visualization</span>
+        </div>
+      </a>
+
+      <a class="work-card" href="#">
+        <div class="work-year">2026</div>
+        <div class="work-type">Computation · Visualization</div>
+        <h2 class="work-title">Architecture Digital Garden</h2>
+        <p class="work-desc">This website — a Morphosis-inspired static site with animated ASCII background, interactive diagrams, and zero dependencies.</p>
+        <div class="work-tags">
+          <span class="work-tag">HTML</span>
+          <span class="work-tag">Canvas</span>
+          <span class="work-tag">SVG</span>
+        </div>
+      </a>
+
+      <a class="work-card" href="#">
+        <div class="work-year">2026</div>
+        <div class="work-type">Spatial · Product</div>
+        <h2 class="work-title">Voxal — Spatial Volumetric System</h2>
+        <p class="work-desc">A volumetric spatial computing platform for architectural visualization and immersive design review.</p>
+        <div class="work-tags">
+          <span class="work-tag">3D</span>
+          <span class="work-tag">Spatial</span>
+          <span class="work-tag">Product</span>
+        </div>
+      </a>
+
+      <a class="work-card" href="#">
+        <div class="work-year">2025</div>
+        <div class="work-type">Branding · Design</div>
+        <h2 class="work-title">Auren Sense — Brand Identity</h2>
+        <p class="work-desc">Brand blue book and visual identity system for an environmental sensing product line.</p>
+        <div class="work-tags">
+          <span class="work-tag">Branding</span>
+          <span class="work-tag">Visual Design</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-copy">Architecture Digital Garden · 2026 · Growing</div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="#">Github</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

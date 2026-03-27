@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Digital Garden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #0a0a0a;
+    --paper:    #f5f0e8;
+    --dim:      #8a8070;
+    --accent:   #c0392b;
+    --accent2:  #1a3a5c;
+    --rule:     rgba(10,10,10,0.12);
+    --mono:     'DM Mono', monospace;
+    --sans:     'DM Sans', sans-serif;
+    --ascii-opacity: 0.07;
+    --grid-unit: 8px;
+  }
+
+  html { font-size: 15px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ─── ASCII CANVAS BACKGROUND ─── */
+  #ascii-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #ascii-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ─── LAYOUT GRID ─── */
+  .site-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .site-title span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 2rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .site-nav a {
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .site-nav a:hover { color: var(--ink); }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 7rem 0 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: var(--sans);
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .hero-meta {
+    padding-bottom: 0.4rem;
+  }
+
+  .hero-meta p {
+    font-size: 0.9rem;
+    color: var(--dim);
+    line-height: 1.7;
+    max-width: 32ch;
+  }
+
+  .hero-coord {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    margin-top: 2rem;
+    opacity: 0.6;
+  }
+
+  /* ─── SECTION CHROME ─── */
+  .section-chrome {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--accent);
+    letter-spacing: 0.16em;
+  }
+
+  .section-title-text {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ─── ENTRY GRID ─── */
+  .entries {
+    padding: 5rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .entry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--rule);
+  }
+
+  .entry-card {
+    padding: 2rem 1.75rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: background 0.25s;
+    overflow: hidden;
+  }
+
+  .entry-card:nth-child(3n) { border-right: none; }
+  .entry-card:nth-last-child(-n+3):nth-child(3n+1),
+  .entry-card:nth-last-child(-n+3):nth-child(3n+2),
+  .entry-card:nth-last-child(-n+3):nth-child(3n) { border-bottom: none; }
+
+  .entry-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .entry-card:hover { background: rgba(10,10,10,0.025); }
+  .entry-card:hover::before { transform: scaleY(1); }
+
+  .entry-tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1rem;
+  }
+
+  .entry-title {
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .entry-body {
+    font-size: 0.83rem;
+    color: var(--dim);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .entry-date {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    color: var(--dim);
+    opacity: 0.55;
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── FEATURED / WIDE ENTRY ─── */
+  .entry-card.wide {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 2rem;
+  }
+
+  .entry-card.wide .entry-body {
+    font-size: 0.9rem;
+  }
+
+  .wide-left { }
+  .wide-right {
+    padding-top: 0.25rem;
+    border-left: 1px solid var(--rule);
+    padding-left: 2rem;
+  }
+
+  .wide-right .entry-excerpt {
+    font-size: 0.85rem;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+
+  /* ─── MORPHOSIS ASCII PANEL ─── */
+  .ascii-panel {
+    padding: 5rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ascii-art {
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    opacity: 0.35;
+    user-select: none;
+    pointer-events: none;
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .ascii-caption {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: 1rem;
+    opacity: 0.5;
+  }
+
+  /* ─── MORPHOSIS DIAGRAM SECTION ─── */
+  .diagram-section {
+    padding: 5rem 0;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+  }
+
+  .diagram-info h2 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .diagram-info p {
+    font-size: 0.85rem;
+    color: var(--dim);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .diagram-info .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule);
+    color: var(--dim);
+  }
+
+  /* ─── FORCE DIAGRAM ─── */
+  .force-canvas {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  #force-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ─── ANNOTATION STRIP ─── */
+  .annotation-strip {
+    padding: 4rem 0;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .annotation-item {
+    padding: 0 2rem 0 0;
+    border-right: 1px solid var(--rule);
+  }
+
+  .annotation-item:last-child { border-right: none; }
+  .annotation-item:first-child { padding-left: 0; }
+
+  .annotation-num {
+    font-family: var(--mono);
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .annotation-num sup {
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .annotation-label {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .annotation-text {
+    font-size: 0.8rem;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+
+  /* ─── FOOTER ─── */
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding: 2.5rem 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+    opacity: 0.6;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .footer-links a {
+    color: var(--dim);
+    text-decoration: none;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--paper); }
+  ::-webkit-scrollbar-thumb { background: var(--dim); opacity: 0.3; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; }
+    .entry-grid { grid-template-columns: 1fr 1fr; }
+    .entry-card.wide { grid-column: span 2; }
+    .annotation-strip { grid-template-columns: 1fr 1fr; gap: 2rem 0; }
+    .annotation-item { border-right: none; border-bottom: 1px solid var(--rule); padding-bottom: 2rem; }
+    .diagram-section { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .entry-grid { grid-template-columns: 1fr; }
+    .entry-card.wide { grid-column: span 1; grid-template-columns: 1fr; }
+    .wide-right { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1rem; }
+    .annotation-strip { grid-template-columns: 1fr 1fr; }
+    .site-header { grid-template-columns: 1fr; gap: 1rem; }
+    .site-nav { gap: 1rem; }
+    .site-footer { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ASCII BACKGROUND CANVAS -->
+<div id="ascii-bg">
+  <canvas id="ascii-canvas"></canvas>
+</div>
+
+<div class="site-wrapper">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="site-title">
+      <span>Architecture</span> / Digital Garden
+    </div>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="blogs.html">Blogs</a>
+      <a href="thoughts.html">Thoughts</a>
+      <a href="study.html">Study</a>
+      <a href="works.html">Works</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-label">Architecture · Theory · Practice</div>
+      <h1>A Garden<br>of <em>Building</em><br>Arguments</h1>
+    </div>
+    <div class="hero-meta">
+      <p>Notes on architectural resolution, structural legibility, and the density of meaning in built form. Fragments planted in order to grow.</p>
+      <div class="hero-coord">
+        34.0522° N, 118.2437° W &nbsp;·&nbsp; Los Angeles
+      </div>
+    </div>
+  </section>
+
+  <!-- ENTRIES SECTION -->
+  <section class="entries" id="notes">
+    <div class="section-chrome">
+      <span class="section-num">01</span>
+      <span class="section-title-text">Recent Notes</span>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="entry-grid">
+
+      <!-- Wide featured entry -->
+      <a class="entry-card wide" href="#">
+        <div class="wide-left">
+          <div class="entry-tag">Framework · Resolution</div>
+          <h2 class="entry-title">Architectural Resolution as Triaxial Vector</h2>
+          <p class="entry-body">Resolution is not a scalar. The framework proposes three independent axes — Formal, Structural, Semantic — that together define a building's informational signature.</p>
+          <span class="entry-date">2026 · 03 · 20</span>
+        </div>
+        <div class="wide-right">
+          <p class="entry-excerpt">If resolution were scalar, Lebbeus Woods and Mies van der Rohe would occupy the same position. They do not. The three axes explain why — and that separation is the argument.</p>
+        </div>
+      </a>
+
+      <!-- Regular entries -->
+      <a class="entry-card" href="#">
+        <div class="entry-tag">Case Study · Morphosis</div>
+        <h2 class="entry-title">Caltrans District 7 and the Formal Extreme</h2>
+        <p class="entry-body">The perforated aluminium double-skin as a limit case — articulation density at maximum, form as environmental readout.</p>
+        <span class="entry-date">2026 · 03 · 14</span>
+      </a>
+
+      <a class="entry-card" href="#">
+        <div class="entry-tag">Case Study · Frei Otto</div>
+        <h2 class="entry-title">Force Path as Argument</h2>
+        <p class="entry-body">Munich Olympic Roof and structural legibility — when the force path IS the meaning, and nothing needs to be added.</p>
+        <span class="entry-date">2026 · 03 · 08</span>
+      </a>
+
+      <a class="entry-card" href="#">
+        <div class="entry-tag">Speculation · Decolonial</div>
+        <h2 class="entry-title">Who Assigns the Semantic Score?</h2>
+        <p class="entry-body">Vernacular and indigenous architecture gets misclassified as Raw Matter — not because the meaning is absent, but because the gaze doesn't carry the competency to read it.</p>
+        <span class="entry-date">2026 · 02 · 28</span>
+      </a>
+
+      <a class="entry-card" href="#">
+        <div class="entry-tag">Reading · Lebbeus Woods</div>
+        <h2 class="entry-title">Speculative Rupture at D–A–C</h2>
+        <p class="entry-body">Every element carries political, memorial, and philosophical argument simultaneously. Structural logic deliberately anti-engineering. The position that makes three axes necessary.</p>
+        <span class="entry-date">2026 · 02 · 19</span>
+      </a>
+
+      <a class="entry-card" href="#">
+        <div class="entry-tag">Theory · Politics</div>
+        <h2 class="entry-title">The Politics of Semantic Muteness</h2>
+        <p class="entry-body">Developer housing is systematically pushed toward semantic mute not by accident but by economics. High semantic resolution requires cultural investment.</p>
+        <span class="entry-date">2026 · 02 · 11</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- MORPHOSIS ASCII PANEL -->
+  <section class="ascii-panel">
+    <div class="section-chrome">
+      <span class="section-num">02</span>
+      <span class="section-title-text">Surface Articulation</span>
+      <div class="section-rule"></div>
+    </div>
+    <div class="ascii-art" id="morphosis-ascii"><!-- generated by script --></div>
+    <div class="ascii-caption">Morphosis · Caltrans District 7 HQ · 2004 · Facade section at 1:500</div>
+  </section>
+
+  <!-- FORCE DIAGRAM SECTION -->
+  <section class="diagram-section" id="framework">
+    <div class="diagram-info">
+      <div class="section-chrome">
+        <span class="section-num">03</span>
+        <span class="section-title-text">Resolution Field</span>
+        <div class="section-rule"></div>
+      </div>
+      <h2>Three Axes, Eight Positions</h2>
+      <p>Hover nodes to read architect signatures. The spatial distance between Morphosis, Frei Otto, and Lebbeus Woods is the empirical argument for axis independence.</p>
+      <div class="tag-list">
+        <span class="tag">Formal</span>
+        <span class="tag">Structural</span>
+        <span class="tag">Semantic</span>
+      </div>
+    </div>
+    <div class="force-canvas">
+      <svg id="force-svg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid meet">
+        <!-- Background grid -->
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(10,10,10,0.04)" stroke-width="0.5"/>
+          </pattern>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="480" height="320" fill="url(#grid)"/>
+
+        <!-- Axis lines -->
+        <line x1="60" y1="260" x2="420" y2="260" stroke="rgba(192,57,43,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="60" y1="260" x2="60" y2="30"  stroke="rgba(26,122,71,0.3)"  stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="60" y1="260" x2="20" y2="290"  stroke="rgba(29,107,181,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Axis labels -->
+        <text x="425" y="264" font-family="'DM Mono', monospace" font-size="8" fill="rgba(192,57,43,0.7)" letter-spacing="1">FORMAL</text>
+        <text x="14"  y="24"  font-family="'DM Mono', monospace" font-size="8" fill="rgba(26,122,71,0.7)"  letter-spacing="1">SEMANTIC</text>
+        <text x="2"   y="298" font-family="'DM Mono', monospace" font-size="8" fill="rgba(29,107,181,0.7)" letter-spacing="1">STRUCT</text>
+
+        <!-- Corner labels (faint) -->
+        <text x="66" y="35"  font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-L-M</text>
+        <text x="245" y="35" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-L-M</text>
+        <text x="360" y="115" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-L-C</text>
+        <text x="130" y="115" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-L-C</text>
+        <text x="66"  y="270" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-A-M</text>
+        <text x="245" y="270" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-A-M</text>
+        <text x="360" y="274" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-A-C</text>
+        <text x="128" y="282" font-family="'DM Mono', monospace" font-size="7" fill="rgba(109,40,217,0.5)" letter-spacing="0.5">D-A-C</text>
+
+        <!-- Cube wireframe -->
+        <polygon points="70,250 265,250 340,290 145,290" fill="rgba(26,58,92,0.04)" stroke="rgba(10,10,10,0.1)" stroke-width="0.5"/>
+        <polygon points="70,100 265,100 340,140 145,140" fill="rgba(192,57,43,0.04)" stroke="rgba(10,10,10,0.1)" stroke-width="0.5"/>
+        <line x1="70"  y1="100" x2="70"  y2="250" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
+        <line x1="265" y1="100" x2="265" y2="250" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
+        <line x1="340" y1="140" x2="340" y2="280" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
+        <line x1="145" y1="140" x2="145" y2="280" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
+
+        <!-- MORPHOSIS — A-L-C -->
+        <g class="arch-node" data-name="Morphosis" data-sig="F:97 · S:72 · M:55" data-oct="A–L–C" data-col="#C0392B">
+          <circle cx="326" cy="108" r="14" fill="rgba(192,57,43,0.15)" stroke="#C0392B" stroke-width="1"/>
+          <circle cx="326" cy="108" r="7"  fill="#C0392B"/>
+          <text x="342" y="106" font-family="'DM Mono', monospace" font-size="9" fill="#C0392B" font-style="italic">Morphosis</text>
+        </g>
+
+        <!-- FREI OTTO — D-L-C -->
+        <g class="arch-node" data-name="Frei Otto" data-sig="F:18 · S:97 · M:38" data-oct="D–L–C" data-col="#1D6BB5">
+          <circle cx="76" cy="108" r="14" fill="rgba(29,107,181,0.15)" stroke="#1D6BB5" stroke-width="1"/>
+          <circle cx="76" cy="108" r="7"  fill="#1D6BB5"/>
+          <text x="92" y="106" font-family="'DM Mono', monospace" font-size="9" fill="#1D6BB5" font-style="italic">Frei Otto</text>
+        </g>
+
+        <!-- LEBBEUS WOODS — D-A-C -->
+        <g class="arch-node" data-name="Lebbeus Woods" data-sig="F:30 · S:07 · M:97" data-oct="D–A–C ★" data-col="#6D28D9">
+          <circle cx="143" cy="278" r="16" fill="rgba(109,40,217,0.12)" stroke="#6D28D9" stroke-width="1"/>
+          <circle cx="143" cy="278" r="8"  fill="#6D28D9"/>
+          <text x="162" y="276" font-family="'DM Mono', monospace" font-size="9" fill="#6D28D9" font-style="italic">L. Woods</text>
+          <text x="162" y="287" font-family="'DM Mono', monospace" font-size="7" fill="rgba(109,40,217,0.6)">★ proof-of-concept</text>
+        </g>
+
+        <!-- LIBESKIND — A-A-C -->
+        <g class="arch-node" data-name="Libeskind" data-sig="F:55 · S:12 · M:95" data-oct="A–A–C" data-col="#1A7A47">
+          <circle cx="290" cy="210" r="9" fill="rgba(26,122,71,0.15)" stroke="#1A7A47" stroke-width="1"/>
+          <circle cx="290" cy="210" r="5" fill="#1A7A47"/>
+          <text x="303" y="213" font-family="'DM Mono', monospace" font-size="9" fill="#1A7A47" font-style="italic">Libeskind</text>
+        </g>
+
+        <!-- E.O. MOSS -->
+        <g class="arch-node" data-name="E. O. Moss" data-sig="F:40 · S:35 · M:60" data-oct="A–(AL)–C" data-col="#B45309">
+          <circle cx="252" cy="148" r="9" fill="rgba(180,83,9,0.15)" stroke="#B45309" stroke-width="1"/>
+          <circle cx="252" cy="148" r="5" fill="#B45309"/>
+          <text x="265" y="146" font-family="'DM Mono', monospace" font-size="9" fill="#B45309" font-style="italic">E.O.Moss</text>
+        </g>
+
+        <!-- Tooltip -->
+        <g id="tooltip" opacity="0" pointer-events="none">
+          <rect id="tt-bg" x="0" y="0" width="160" height="54" rx="2" fill="rgba(10,10,10,0.88)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+          <text id="tt-name" x="0" y="0" font-family="'DM Mono', monospace" font-size="10" fill="#f5f0e8" font-weight="500"/>
+          <text id="tt-sig"  x="0" y="0" font-family="'DM Mono', monospace" font-size="8.5" fill="rgba(245,240,232,0.55)"/>
+          <text id="tt-oct"  x="0" y="0" font-family="'DM Mono', monospace" font-size="8.5" fill="rgba(245,240,232,0.4)"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ANNOTATION STRIP -->
+  <section class="annotation-strip">
+    <div class="annotation-item">
+      <div class="annotation-num">3<sup>×</sup></div>
+      <div class="annotation-label">Independent Axes</div>
+      <p class="annotation-text">Formal · Structural · Semantic move independently. Extreme density on one predicts nothing about the others.</p>
+    </div>
+    <div class="annotation-item">
+      <div class="annotation-num">8</div>
+      <div class="annotation-label">Named Positions</div>
+      <p class="annotation-text">Total Construct, Emergent Ethics, Speculative Rupture — eight corners of the resolution cube.</p>
+    </div>
+    <div class="annotation-item">
+      <div class="annotation-num">5</div>
+      <div class="annotation-label">Architect Signatures</div>
+      <p class="annotation-text">Morphosis, Frei Otto, Libeskind, E.O.Moss, Lebbeus Woods — each at a different corner of the field.</p>
+    </div>
+    <div class="annotation-item">
+      <div class="annotation-num">1<sup>★</sup></div>
+      <div class="annotation-label">Proof Position</div>
+      <p class="annotation-text">D–A–C: the position that makes three axes necessary. No scalar model can locate Lebbeus Woods here.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="about">
+    <div class="footer-copy">
+      Architecture Digital Garden · SCI-Arc · 2026 · Growing
+    </div>
+    <div class="footer-links">
+      <a href="#">Github</a>
+      <a href="#">Framework</a>
+      <a href="#">RSS</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  ASCII BACKGROUND — Morphosis-inspired generation
+// ══════════════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('ascii-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Morphosis-style characters: dense structural/architectural symbols
+  const CHARS_DENSE  = '▓▒░█▪▫◆◇■□▲△▴▵●○';
+  const CHARS_MID    = '┼╋┤├┬┴─│╔╗╚╝╠╣╦╩╬';
+  const CHARS_SPARSE = '·∙∘○◦⊙⊚⊛⊜';
+  const CHARS_GRID   = '┄┅┆┇┈┉┊┋';
+  const CHARS_GLITCH = '/\\|─═━┉';
+
+  let W, H, cols, rows;
+  let cells = [];
+  let t = 0;
+
+  // Noise function (simplified Perlin-like)
+  function noise(x, y, t) {
+    const v = Math.sin(x * 0.3 + t * 0.4) * Math.cos(y * 0.2 + t * 0.3)
+            + Math.sin(x * 0.7 + y * 0.5 + t * 0.2) * 0.5
+            + Math.cos(x * 0.15 - y * 0.22 + t * 0.15) * 0.3;
+    return (v + 1.8) / 3.6; // normalise to 0..1
+  }
+
+  // Layered structural patterns — evokes Morphosis perforations
+  function morphosisNoise(x, y, t) {
+    const scale = 1;
+    // Layer 1: large structural grid
+    const grid = (Math.sin(x * 0.18 * scale + t * 0.08) > 0.7 ||
+                  Math.sin(y * 0.18 * scale - t * 0.06) > 0.7) ? 0.6 : 0;
+    // Layer 2: diagonal perforation pattern
+    const diag = Math.sin((x + y) * 0.22 * scale + t * 0.12) * 0.5 + 0.5;
+    // Layer 3: organic drift
+    const drift = noise(x * 0.04, y * 0.04, t * 0.5);
+    return Math.min(1, grid * 0.4 + diag * 0.3 + drift * 0.6);
+  }
+
+  function resize() {
+    W = canvas.offsetWidth;
+    H = canvas.offsetHeight;
+    canvas.width  = W;
+    canvas.height = H;
+
+    const charW = 11;
+    const charH = 18;
+    cols = Math.ceil(W / charW);
+    rows = Math.ceil(H / charH);
+    cells = [];
+    for (let r = 0; r < rows; r++) {
+      cells.push([]);
+      for (let c = 0; c < cols; c++) {
+        cells[r].push({
+          char: ' ',
+          opacity: 0,
+          targetOpacity: 0,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.3 + Math.random() * 0.7
+        });
+      }
+    }
+  }
+
+  function charFromDensity(d) {
+    if (d < 0.05) return ' ';
+    if (d < 0.12) return '·';
+    if (d < 0.22) return CHARS_SPARSE[Math.floor(d * 40) % CHARS_SPARSE.length];
+    if (d < 0.38) return CHARS_GRID[Math.floor(d * 30) % CHARS_GRID.length];
+    if (d < 0.52) return CHARS_MID[Math.floor(d * 20) % CHARS_MID.length];
+    if (d < 0.68) return CHARS_GLITCH[Math.floor(d * 15) % CHARS_GLITCH.length];
+    if (d < 0.82) return CHARS_DENSE[Math.floor(d * 10) % CHARS_DENSE.length];
+    return '█';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '10px "DM Mono", "Courier New", monospace';
+
+    const charW = 11;
+    const charH = 18;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = cells[r][c];
+        const d = morphosisNoise(c, r, t + cell.phase * 0.1);
+
+        // Smooth opacity transition
+        const targetOp = d * 0.08 + 0.01;
+        cell.opacity += (targetOp - cell.opacity) * 0.04;
+
+        const ch = charFromDensity(d + Math.sin(t * 0.3 + cell.phase) * 0.05);
+        if (ch !== ' ' && cell.opacity > 0.005) {
+          ctx.fillStyle = `rgba(10, 10, 10, ${cell.opacity})`;
+          ctx.fillText(ch, c * charW, r * charH + charH - 3);
+        }
+      }
+    }
+    t += 0.008;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+
+
+// ══════════════════════════════════════════════════
+//  MORPHOSIS ASCII ART — Facade section generator
+// ══════════════════════════════════════════════════
+(function() {
+  const el = document.getElementById('morphosis-ascii');
+  const COLS = 120;
+  const ROWS = 22;
+
+  // Draw a Morphosis-style perforated facade
+  const lines = [];
+  const panelRows = [2,3,4, 8,9,10, 14,15,16, 20,21];
+  const panelCols = Array.from({length: 15}, (_, i) => i * 8 + 4);
+
+  for (let r = 0; r < ROWS; r++) {
+    let line = '';
+    for (let c = 0; c < COLS; c++) {
+      // Structural frame
+      if (c === 0 || c === COLS - 1)        { line += '║'; continue; }
+      if (r === 0)                           { line += (c % 8 === 0) ? '╦' : '═'; continue; }
+      if (r === ROWS - 1)                   { line += (c % 8 === 0) ? '╩' : '═'; continue; }
+      if (c % 8 === 0 && r > 0 && r < ROWS-1) {
+        line += (panelRows.includes(r)) ? '╫' : '║';
+        continue;
+      }
+      // Panel zones — perforations
+      if (panelRows.includes(r)) {
+        const panelX = c % 8;
+        if (panelX === 1 || panelX === 3 || panelX === 5) {
+          const hash = (c * 7 + r * 13 + Math.floor(c/8) * 3) % 17;
+          if (hash < 4)       line += '▪';
+          else if (hash < 8)  line += '◆';
+          else if (hash < 11) line += '·';
+          else if (hash < 14) line += '░';
+          else                line += ' ';
+        } else if (panelX === 2 || panelX === 4 || panelX === 6) {
+          const hash2 = (c * 11 + r * 7) % 13;
+          if (hash2 < 3)      line += '▒';
+          else if (hash2 < 6) line += '▓';
+          else if (hash2 < 9) line += '░';
+          else                line += '·';
+        } else {
+          line += '─';
+        }
+        continue;
+      }
+      // In-between rows — horizontal members
+      if (c % 8 !== 0) {
+        if (r % 2 === 0) line += '─';
+        else {
+          const h = (c * 5 + r * 11) % 7;
+          line += h < 2 ? '·' : ' ';
+        }
+      } else {
+        line += '║';
+      }
+    }
+    lines.push(line);
+  }
+
+  el.textContent = lines.join('\n');
+})();
+
+
+// ══════════════════════════════════════════════════
+//  FORCE DIAGRAM — Tooltip interaction
+// ══════════════════════════════════════════════════
+(function() {
+  const svg = document.getElementById('force-svg');
+  const tooltip = document.getElementById('tooltip');
+  const ttBg   = document.getElementById('tt-bg');
+  const ttName = document.getElementById('tt-name');
+  const ttSig  = document.getElementById('tt-sig');
+  const ttOct  = document.getElementById('tt-oct');
+
+  const nodes = svg.querySelectorAll('.arch-node');
+
+  nodes.forEach(node => {
+    node.style.cursor = 'pointer';
+    node.addEventListener('mouseenter', (e) => {
+      const rect = svg.getBoundingClientRect();
+      const svgRect = svg.getBoundingClientRect();
+      const vbW = 480, vbH = 320;
+      const scaleX = vbW / svgRect.width;
+      const scaleY = vbH / svgRect.height;
+
+      // Get node circle center
+      const circle = node.querySelector('circle:last-of-type');
+      const cx = parseFloat(circle.getAttribute('cx'));
+      const cy = parseFloat(circle.getAttribute('cy'));
+
+      const name = node.dataset.name;
+      const sig  = node.dataset.sig;
+      const oct  = node.dataset.oct;
+
+      let tx = cx + 20;
+      let ty = cy - 30;
+      if (tx + 165 > 480) tx = cx - 175;
+      if (ty < 10) ty = cy + 15;
+
+      ttBg.setAttribute('x', tx);
+      ttBg.setAttribute('y', ty);
+      ttBg.setAttribute('stroke', node.dataset.col);
+
+      ttName.setAttribute('x', tx + 10);
+      ttName.setAttribute('y', ty + 18);
+      ttName.textContent = name;
+
+      ttSig.setAttribute('x', tx + 10);
+      ttSig.setAttribute('y', ty + 33);
+      ttSig.textContent = sig;
+
+      ttOct.setAttribute('x', tx + 10);
+      ttOct.setAttribute('y', ty + 46);
+      ttOct.textContent = oct;
+
+      tooltip.setAttribute('opacity', '1');
+    });
+
+    node.addEventListener('mouseleave', () => {
+      tooltip.setAttribute('opacity', '0');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
