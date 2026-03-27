@@ -3,974 +3,972 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Architecture Digital Garden</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<title>Architectural Resolution</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --paper:#ede8df;
+  --ink:#1a1612;
+  --faint:#b0a898;
+  --mid:#6a6058;
+  --r:#e84e1b;
+  --g:#2e8b3a;
+  --p:#c8382a;
+  --y:#d4a80a;
+  --b:#1a4888;
+  --pk:#e04060;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'DM Mono',monospace;
+  font-size:13px;
+  line-height:1.6;
+  cursor:crosshair;
+  overflow-x:hidden;
+  min-height:100vh;
+}
 
-  :root {
-    --ink:      #0a0a0a;
-    --paper:    #f5f0e8;
-    --dim:      #8a8070;
-    --accent:   #c0392b;
-    --accent2:  #1a3a5c;
-    --rule:     rgba(10,10,10,0.12);
-    --mono:     'DM Mono', monospace;
-    --sans:     'DM Sans', sans-serif;
-    --ascii-opacity: 0.07;
-    --grid-unit: 8px;
-  }
+/* ── PAPER TEXTURE via SVG filter ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  pointer-events:none;z-index:9999;
+  opacity:0.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:300px 300px;
+  mix-blend-mode:multiply;
+}
 
-  html { font-size: 15px; scroll-behavior: smooth; }
+/* ── GLITCH BARS — the core visual ── */
+#glitch-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:500;overflow:hidden;
+}
+.gb{
+  position:absolute;left:0;width:100%;
+  opacity:0;
+  animation:gbflash var(--d,4s) var(--delay,0s) infinite;
+  mix-blend-mode:multiply;
+}
+@keyframes gbflash{
+  0%,var(--on,90%),100%{opacity:0;}
+  var(--on2,92%){opacity:var(--op,0.75);transform:translateX(var(--shift,0px)) scaleX(var(--sx,1));}
+  var(--on3,94%){opacity:calc(var(--op,0.75)*0.4);transform:translateX(calc(var(--shift,0px)*-0.5));}
+  var(--on4,96%){opacity:0;}
+}
 
-  body {
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
-    line-height: 1.65;
-    overflow-x: hidden;
-    min-height: 100vh;
-  }
+/* ── SCANLINES on entry pages ── */
+.scanlines::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.015) 2px,rgba(0,0,0,0.015) 4px);
+}
 
-  /* ─── ASCII CANVAS BACKGROUND ─── */
-  #ascii-bg {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
+/* ══════════════ HOME PAGE ══════════════ */
+#home{min-height:100vh;position:relative;}
 
-  #ascii-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
+/* BIG HEADER */
+.site-head{
+  padding:3rem 2rem 0;
+  position:relative;
+  overflow:hidden;
+}
+.site-head-label{
+  font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--mid);
+  margin-bottom:1rem;
+}
+.big-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,18vw,16rem);
+  line-height:0.85;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  position:relative;
+  z-index:2;
+  /* deliberately overflows */
+  white-space:nowrap;
+}
+.big-title span.ghost{
+  position:absolute;
+  top:4px;left:3px;
+  color:var(--r);
+  opacity:0;
+  clip-path:polygon(0 45%,100% 45%,100% 58%,0 58%);
+  animation:titleglitch 7s 1s infinite;
+  z-index:1;
+  pointer-events:none;
+}
+@keyframes titleglitch{
+  0%,87%,100%{opacity:0;transform:translateX(0);}
+  89%{opacity:0.8;transform:translateX(-5px);}
+  91%{opacity:0.4;transform:translateX(4px);}
+  93%{opacity:0;transform:translateX(0);}
+}
+.big-title span.ghost2{
+  position:absolute;top:2px;left:-2px;
+  color:var(--g);opacity:0;
+  clip-path:polygon(0 70%,100% 70%,100% 80%,0 80%);
+  animation:titleglitch 7s 1.3s infinite;
+  pointer-events:none;
+}
 
-  /* ─── LAYOUT GRID ─── */
-  .site-wrapper {
-    position: relative;
-    z-index: 1;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 2rem;
-  }
+/* HORIZONTAL COLOR BAR under title — the signature move */
+.title-bar{
+  height:8px;
+  margin-top:0.5rem;
+  background:linear-gradient(90deg,
+    var(--r) 0%,var(--r) 38%,
+    var(--g) 38%,var(--g) 55%,
+    var(--y) 55%,var(--y) 68%,
+    var(--b) 68%,var(--b) 80%,
+    var(--pk) 80%,var(--pk) 100%
+  );
+  opacity:0.85;
+  position:relative;z-index:3;
+}
 
-  /* ─── HEADER ─── */
-  .site-header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: 2.5rem 0 2rem;
-    border-bottom: 1px solid var(--rule);
-  }
+/* INTRO TEXT — overlapping the title area */
+.intro-block{
+  margin-top:-1.5rem;
+  padding:0 2rem 0 42%;
+  position:relative;z-index:4;
+}
+.intro-block p{
+  font-family:'EB Garamond',serif;
+  font-size:1rem;
+  font-style:italic;
+  color:var(--mid);
+  line-height:1.8;
+  max-width:420px;
+  background:rgba(237,232,223,0.85);
+  padding:0.3rem 0;
+}
 
-  .site-title {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
+/* ENTRIES SECTION */
+.entries-wrap{
+  padding:4rem 2rem 2rem;
+  position:relative;
+}
 
-  .site-title span {
-    color: var(--ink);
-    font-weight: 500;
-  }
+/* the "index" label rotated on left */
+.entries-wrap::before{
+  content:'INDEX';
+  position:absolute;
+  left:-2.5rem;top:4rem;
+  font-size:0.5rem;letter-spacing:0.4em;
+  color:var(--faint);
+  transform:rotate(-90deg);
+  transform-origin:right center;
+  white-space:nowrap;
+}
 
-  .site-nav {
-    display: flex;
-    gap: 2rem;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
+/* each entry row */
+.e-row{
+  display:flex;
+  align-items:baseline;
+  gap:1.2rem;
+  padding:0.9rem 0;
+  border-bottom:1px solid rgba(160,150,140,0.3);
+  text-decoration:none;
+  color:inherit;
+  position:relative;
+  cursor:crosshair;
+  transition:padding-left 0.15s;
+}
+.e-row:hover{padding-left:0.5rem;}
+.e-row:hover .e-num{color:var(--r);}
+.e-row:hover .e-title{color:var(--r);}
 
-  .site-nav a {
-    color: var(--dim);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
+/* nth child color accents */
+.e-row:nth-child(2):hover .e-title{color:var(--b);}
+.e-row:nth-child(2):hover .e-num{color:var(--b);}
+.e-row:nth-child(3):hover .e-title,.e-row:nth-child(3):hover .e-num{color:var(--g);}
+.e-row:nth-child(4):hover .e-title,.e-row:nth-child(4):hover .e-num{color:#6a1a8c;}
+.e-row:nth-child(5):hover .e-title,.e-row:nth-child(5):hover .e-num{color:var(--y);}
+.e-row:nth-child(6):hover .e-title,.e-row:nth-child(6):hover .e-num{color:var(--mid);}
 
-  .site-nav a:hover { color: var(--ink); }
+.e-num{
+  font-size:0.5rem;letter-spacing:0.1em;color:var(--faint);
+  min-width:28px;flex-shrink:0;
+}
+.e-title{
+  font-family:'EB Garamond',serif;
+  font-size:1.1rem;font-weight:400;
+  transition:color 0.15s;
+  flex:1;
+}
+.e-sub{
+  font-size:0.55rem;color:var(--faint);
+  font-style:italic;
+  white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+  max-width:220px;
+}
+.e-tag{
+  font-size:0.45rem;letter-spacing:0.12em;text-transform:uppercase;
+  padding:0.15rem 0.4rem;border:1px solid currentColor;
+  flex-shrink:0;
+  display:none;
+}
+@media(min-width:700px){.e-tag{display:block;}}
 
-  /* ─── HERO ─── */
-  .hero {
-    padding: 7rem 0 5rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: end;
-  }
+/* VOXAL TRILOGY block */
+.trilogy-wrap{
+  margin:1.5rem 0 0;
+  padding:1.2rem 1.2rem 0.4rem;
+  border:1px solid rgba(232,80,106,0.3);
+  position:relative;
+}
+.trilogy-wrap::before{
+  content:'VOXAL ///';
+  position:absolute;top:-0.6rem;left:1rem;
+  font-size:0.48rem;letter-spacing:0.25em;
+  background:var(--paper);padding:0 0.4rem;
+  color:var(--pk);
+}
+.trilogy-wrap .e-row{
+  border-bottom:1px solid rgba(232,80,106,0.15);
+}
+.trilogy-wrap .e-row:last-child{border-bottom:none;}
+.trilogy-wrap .e-row:hover .e-title,
+.trilogy-wrap .e-row:hover .e-num{color:var(--pk);}
 
-  .hero-label {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
+/* ── GRAPH at bottom ── */
+#graph-section{
+  padding:4rem 2rem 3rem;
+  position:relative;
+}
+.graph-label{
+  font-size:0.5rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--faint);
+  margin-bottom:1.5rem;
+}
+#gc{
+  width:100%;height:480px;
+  display:block;
+  background:transparent;
+  cursor:crosshair;
+}
 
-  .hero-label::before {
-    content: '';
-    display: block;
-    width: 2rem;
-    height: 1px;
-    background: var(--accent);
-  }
+/* ── FOOTER ── */
+footer{
+  padding:1.5rem 2rem;
+  border-top:1px solid rgba(160,150,140,0.3);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:0.5rem;letter-spacing:0.12em;color:var(--faint);
+}
 
-  .hero h1 {
-    font-family: var(--sans);
-    font-size: clamp(2.8rem, 5vw, 4.5rem);
-    font-weight: 300;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
+/* ══════════════ ENTRY PAGE ══════════════ */
+.ep{
+  display:none;
+  position:fixed;inset:0;z-index:800;
+  background:var(--paper);
+  overflow-y:scroll;
+  animation:ep-in 0.25s ease;
+}
+.ep.open{display:block;}
+@keyframes ep-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 
-  .hero h1 em {
-    font-style: normal;
-    font-weight: 500;
-    color: var(--accent);
-  }
+.ep-inner{
+  max-width:660px;
+  margin:0 auto;
+  padding:2.5rem 2rem 8rem;
+  position:relative;
+}
 
-  .hero-meta {
-    padding-bottom: 0.4rem;
-  }
+/* Big rotated entry number — background decoration */
+.ep-bg-num{
+  position:fixed;
+  right:-1rem;top:50%;
+  transform:translateY(-50%) rotate(90deg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(6rem,20vw,18rem);
+  color:rgba(26,22,18,0.04);
+  pointer-events:none;
+  z-index:0;
+  white-space:nowrap;
+  letter-spacing:-0.03em;
+}
 
-  .hero-meta p {
-    font-size: 0.9rem;
-    color: var(--dim);
-    line-height: 1.7;
-    max-width: 32ch;
-  }
+.ep-nav{
+  display:flex;align-items:center;gap:1rem;
+  margin-bottom:2.5rem;position:relative;z-index:2;
+}
+.back{
+  font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;
+  background:none;border:1px solid var(--faint);
+  color:var(--mid);padding:0.35rem 0.7rem;cursor:crosshair;
+  transition:all 0.15s;font-family:'DM Mono',monospace;
+}
+.back:hover{border-color:var(--r);color:var(--r);}
 
-  .hero-coord {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    color: var(--dim);
-    margin-top: 2rem;
-    opacity: 0.6;
-  }
+/* BIG ENTRY TITLE — broken, oversized */
+.ep-title-wrap{
+  margin-bottom:2rem;
+  position:relative;z-index:2;
+}
+.ep-num-small{
+  font-size:0.5rem;letter-spacing:0.15em;color:var(--faint);
+  margin-bottom:0.5rem;display:block;
+}
+.ep-h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.8rem,8vw,6.5rem);
+  line-height:0.9;
+  letter-spacing:-0.01em;
+  color:var(--ink);
+  position:relative;
+}
+/* glitch on entry title */
+.ep-h1::before{
+  content:attr(data-t);
+  position:absolute;left:3px;top:0;
+  color:var(--r);opacity:0;
+  clip-path:polygon(0 40%,100% 40%,100% 55%,0 55%);
+  animation:titleglitch 5s 0.5s infinite;
+  pointer-events:none;
+}
+.ep-h1::after{
+  content:attr(data-t);
+  position:absolute;left:-2px;top:0;
+  color:var(--g);opacity:0;
+  clip-path:polygon(0 70%,100% 70%,100% 80%,0 80%);
+  animation:titleglitch 5s 0.9s infinite;
+  pointer-events:none;
+}
 
-  /* ─── SECTION CHROME ─── */
-  .section-chrome {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 2.5rem;
-  }
+/* accent bar under ep title — varies per entry */
+.ep-bar{height:4px;margin-top:0.8rem;margin-bottom:0;}
+.ep-sub{
+  font-family:'EB Garamond',serif;
+  font-size:0.95rem;font-style:italic;
+  color:var(--mid);
+  margin-top:0.8rem;
+  padding-bottom:2rem;
+  border-bottom:1px solid rgba(160,150,140,0.35);
+  position:relative;z-index:2;
+}
 
-  .section-num {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: var(--accent);
-    letter-spacing: 0.16em;
-  }
+/* GLITCH BAND that appears between title and content */
+.ep-glitch-band{
+  width:calc(100% + 4rem);
+  margin-left:-2rem;
+  height:32px;
+  margin-bottom:2.5rem;
+  position:relative;overflow:hidden;
+}
+.ep-glitch-band span{
+  position:absolute;height:100%;
+  opacity:0.6;mix-blend-mode:multiply;
+}
 
-  .section-title-text {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
+/* BODY TEXT */
+.ep-body{position:relative;z-index:2;}
+.ep-body p{
+  font-family:'EB Garamond',serif;
+  font-size:1.05rem;line-height:1.9;
+  margin-bottom:1.4em;color:var(--ink);
+}
+.ep-body p:first-of-type::first-letter{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4.2em;line-height:0.7;
+  float:left;margin-right:0.05em;margin-top:0.08em;
+  color:var(--r);
+}
+.ep-body h3{
+  font-family:'DM Mono',monospace;
+  font-size:0.52rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--faint);
+  margin:3rem 0 1rem;
+  display:flex;align-items:center;gap:0.8rem;
+}
+.ep-body h3::before{content:'///';color:var(--r);opacity:0.7;}
+.ep-body blockquote{
+  margin:2rem -1rem;
+  padding:1rem 1.5rem;
+  border-left:4px solid var(--r);
+  background:rgba(232,78,27,0.04);
+  font-family:'EB Garamond',serif;
+  font-style:italic;font-size:1rem;
+  color:var(--mid);position:relative;
+}
+.ep-body blockquote::before{
+  content:'"';
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4rem;
+  color:var(--r);opacity:0.15;
+  position:absolute;top:-0.5rem;left:0.5rem;
+  line-height:1;pointer-events:none;
+}
+.ep-body blockquote cite{
+  display:block;margin-top:0.5rem;
+  font-style:normal;font-family:'DM Mono',monospace;
+  font-size:0.52rem;letter-spacing:0.05em;color:var(--faint);
+}
+.ep-body em{font-style:italic;}
+.ep-body strong{font-weight:600;}
+.kt{
+  font-style:italic;
+  text-decoration:underline;
+  text-decoration-color:var(--r);
+  text-underline-offset:2px;
+}
 
-  .section-rule {
-    flex: 1;
-    height: 1px;
-    background: var(--rule);
-  }
+/* AXIS CARDS */
+.ax-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:3px;background:var(--ink);
+  margin:2rem -0.5rem;
+}
+.ax-c{
+  background:var(--paper);padding:1rem 0.8rem;
+  position:relative;overflow:hidden;
+}
+.ax-c::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.ax-c:nth-child(1)::after{background:var(--r);}
+.ax-c:nth-child(2)::after{background:var(--b);}
+.ax-c:nth-child(3)::after{background:var(--g);}
+.ax-letter{font-family:'Bebas Neue',sans-serif;font-size:3rem;line-height:1;margin-bottom:0.2rem;}
+.ax-f{color:var(--r);}.ax-s{color:var(--b);}.ax-m{color:var(--g);}
+.ax-name{font-size:0.5rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;}
+.ax-poles{display:flex;justify-content:space-between;font-size:0.48rem;color:var(--faint);}
+.ax-ind{font-family:'EB Garamond',serif;font-size:0.8rem;color:var(--mid);margin-top:0.4rem;line-height:1.5;}
 
-  /* ─── ENTRY GRID ─── */
-  .entries {
-    padding: 5rem 0;
-    border-top: 1px solid var(--rule);
-  }
+/* OCTANT */
+.oct{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2px;background:var(--ink);
+  margin:2rem -0.5rem;
+}
+.oc{background:var(--paper);padding:0.6rem 0.5rem;}
+.oc.hi{background:#f2eeff;}
+.oc-code{font-size:0.46rem;color:var(--faint);margin-bottom:0.2rem;}
+.oc-name{font-size:0.55rem;line-height:1.3;margin-bottom:0.15rem;}
+.oc-eg{font-family:'EB Garamond',serif;font-size:0.52rem;font-style:italic;color:var(--mid);}
 
-  .entry-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    border: 1px solid var(--rule);
-  }
+/* SIG BARS */
+.sigs{margin:2rem 0;border:1px solid rgba(160,150,140,0.3);}
+.sr{display:grid;grid-template-columns:120px 1fr 44px;gap:0.8rem;align-items:center;padding:0.8rem 1rem;border-bottom:1px solid rgba(160,150,140,0.2);}
+.sr:last-child{border-bottom:none;}
+.sn{font-size:0.5rem;letter-spacing:0.04em;}
+.sbars{display:flex;flex-direction:column;gap:3px;}
+.sbr{display:flex;align-items:center;gap:4px;}
+.sal{font-size:0.44rem;color:var(--faint);width:9px;}
+.st{flex:1;height:3px;background:rgba(160,150,140,0.3);}
+.sf{height:100%;}
+.sc{font-size:0.44rem;color:var(--mid);text-align:right;}
 
-  .entry-card {
-    padding: 2rem 1.75rem;
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    position: relative;
-    text-decoration: none;
-    color: inherit;
-    display: block;
-    transition: background 0.25s;
-    overflow: hidden;
-  }
+/* TEST BLOCK */
+.tb{
+  background:var(--ink);color:var(--paper);
+  padding:1.8rem;margin:2rem -0.5rem;
+  position:relative;
+}
+.tb::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--r),var(--g),var(--pk));}
+.tb h3{color:rgba(237,232,223,0.4)!important;margin-top:0!important;}
+.tb h3::before{color:var(--r)!important;}
+.tl{list-style:none;counter-reset:t;}
+.tl li{counter-increment:t;display:flex;gap:0.8rem;padding:0.45rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.88rem;line-height:1.5;}
+.tl li::before{content:"0" counter(t);font-size:0.5rem;color:rgba(237,232,223,0.3);
+  padding-top:0.15rem;flex-shrink:0;}
 
-  .entry-card:nth-child(3n) { border-right: none; }
-  .entry-card:nth-last-child(-n+3):nth-child(3n+1),
-  .entry-card:nth-last-child(-n+3):nth-child(3n+2),
-  .entry-card:nth-last-child(-n+3):nth-child(3n) { border-bottom: none; }
+/* RELATED */
+.rel{margin-top:3rem;padding-top:1.2rem;border-top:1px solid rgba(160,150,140,0.3);}
+.rel-l{font-size:0.48rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--faint);margin-bottom:0.6rem;}
+.rel-links{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.rel-links a{font-size:0.8rem;font-family:'EB Garamond',serif;color:var(--mid);
+  text-decoration:none;border-bottom:1px solid rgba(160,150,140,0.4);
+  padding-bottom:1px;cursor:crosshair;transition:all 0.15s;}
+.rel-links a:hover{color:var(--r);border-color:var(--r);}
 
-  .entry-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    width: 3px;
-    height: 100%;
-    background: var(--accent);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+/* DECORATIVE OFFSET TEXT blocks — the chaos elements */
+.chaos-text{
+  position:absolute;
+  font-size:0.48rem;letter-spacing:0.15em;
+  color:rgba(160,150,140,0.35);
+  pointer-events:none;white-space:nowrap;
+  font-family:'DM Mono',monospace;
+}
 
-  .entry-card:hover { background: rgba(10,10,10,0.025); }
-  .entry-card:hover::before { transform: scaleY(1); }
-
-  .entry-tag {
-    font-family: var(--mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 1rem;
-  }
-
-  .entry-title {
-    font-size: 1.05rem;
-    font-weight: 400;
-    line-height: 1.3;
-    margin-bottom: 0.75rem;
-    letter-spacing: -0.01em;
-  }
-
-  .entry-body {
-    font-size: 0.83rem;
-    color: var(--dim);
-    line-height: 1.65;
-    margin-bottom: 1.5rem;
-  }
-
-  .entry-date {
-    font-family: var(--mono);
-    font-size: 0.58rem;
-    color: var(--dim);
-    opacity: 0.55;
-    letter-spacing: 0.1em;
-  }
-
-  /* ─── FEATURED / WIDE ENTRY ─── */
-  .entry-card.wide {
-    grid-column: span 2;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 2rem;
-  }
-
-  .entry-card.wide .entry-body {
-    font-size: 0.9rem;
-  }
-
-  .wide-left { }
-  .wide-right {
-    padding-top: 0.25rem;
-    border-left: 1px solid var(--rule);
-    padding-left: 2rem;
-  }
-
-  .wide-right .entry-excerpt {
-    font-size: 0.85rem;
-    color: var(--dim);
-    line-height: 1.7;
-  }
-
-  /* ─── MORPHOSIS ASCII PANEL ─── */
-  .ascii-panel {
-    padding: 5rem 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .ascii-art {
-    font-family: var(--mono);
-    font-size: 0.55rem;
-    line-height: 1.25;
-    letter-spacing: 0.04em;
-    color: var(--ink);
-    opacity: 0.35;
-    user-select: none;
-    pointer-events: none;
-    white-space: pre;
-    overflow: hidden;
-  }
-
-  .ascii-caption {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-top: 1rem;
-    opacity: 0.5;
-  }
-
-  /* ─── MORPHOSIS DIAGRAM SECTION ─── */
-  .diagram-section {
-    padding: 5rem 0;
-    border-top: 1px solid var(--rule);
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 4rem;
-  }
-
-  .diagram-info h2 {
-    font-size: 1.5rem;
-    font-weight: 300;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    margin-bottom: 1rem;
-  }
-
-  .diagram-info p {
-    font-size: 0.85rem;
-    color: var(--dim);
-    line-height: 1.7;
-    margin-bottom: 1.5rem;
-  }
-
-  .diagram-info .tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .tag {
-    font-family: var(--mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--rule);
-    color: var(--dim);
-  }
-
-  /* ─── FORCE DIAGRAM ─── */
-  .force-canvas {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    border: 1px solid var(--rule);
-    position: relative;
-    overflow: hidden;
-    cursor: crosshair;
-  }
-
-  #force-svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* ─── ANNOTATION STRIP ─── */
-  .annotation-strip {
-    padding: 4rem 0;
-    border-top: 1px solid var(--rule);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-  }
-
-  .annotation-item {
-    padding: 0 2rem 0 0;
-    border-right: 1px solid var(--rule);
-  }
-
-  .annotation-item:last-child { border-right: none; }
-  .annotation-item:first-child { padding-left: 0; }
-
-  .annotation-num {
-    font-family: var(--mono);
-    font-size: 2.5rem;
-    font-weight: 300;
-    color: var(--ink);
-    letter-spacing: -0.04em;
-    line-height: 1;
-    margin-bottom: 0.5rem;
-  }
-
-  .annotation-num sup {
-    font-size: 0.9rem;
-    color: var(--accent);
-  }
-
-  .annotation-label {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 0.5rem;
-  }
-
-  .annotation-text {
-    font-size: 0.8rem;
-    color: var(--dim);
-    line-height: 1.6;
-  }
-
-  /* ─── FOOTER ─── */
-  .site-footer {
-    border-top: 1px solid var(--rule);
-    padding: 2.5rem 0;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 2rem;
-  }
-
-  .footer-copy {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
-    color: var(--dim);
-    opacity: 0.6;
-  }
-
-  .footer-links {
-    display: flex;
-    gap: 1.5rem;
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .footer-links a {
-    color: var(--dim);
-    text-decoration: none;
-  }
-
-  /* ─── SCROLLBAR ─── */
-  ::-webkit-scrollbar { width: 3px; }
-  ::-webkit-scrollbar-track { background: var(--paper); }
-  ::-webkit-scrollbar-thumb { background: var(--dim); opacity: 0.3; }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; gap: 2rem; }
-    .entry-grid { grid-template-columns: 1fr 1fr; }
-    .entry-card.wide { grid-column: span 2; }
-    .annotation-strip { grid-template-columns: 1fr 1fr; gap: 2rem 0; }
-    .annotation-item { border-right: none; border-bottom: 1px solid var(--rule); padding-bottom: 2rem; }
-    .diagram-section { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 600px) {
-    .entry-grid { grid-template-columns: 1fr; }
-    .entry-card.wide { grid-column: span 1; grid-template-columns: 1fr; }
-    .wide-right { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1rem; }
-    .annotation-strip { grid-template-columns: 1fr; }
-    .annotation-item { padding: 1.5rem 0; }
-    .site-header { grid-template-columns: 1fr; gap: 1rem; }
-    .site-nav { gap: 0.75rem; flex-wrap: wrap; font-size: 0.62rem; }
-    .site-footer { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 2.2rem; }
-    .diagram-section { gap: 2rem; }
-  }
+@media(max-width:600px){
+  .big-title{font-size:clamp(3.5rem,20vw,7rem);}
+  .intro-block{padding:1rem 2rem 0;margin-top:1rem;}
+  .ep-h1{font-size:clamp(2.2rem,10vw,4rem);}
+  .ax-cards{grid-template-columns:1fr;}
+  .oct{grid-template-columns:repeat(2,1fr);}
+  .sr{grid-template-columns:90px 1fr 36px;}
+  .e-sub{display:none;}
+  .ep-bg-num{display:none;}
+}
 </style>
 </head>
 <body>
 
-<!-- ASCII BACKGROUND CANVAS -->
-<div id="ascii-bg">
-  <canvas id="ascii-canvas"></canvas>
+<!-- GLITCH LAYER -->
+<div id="glitch-layer">
+  <!-- bars injected by JS -->
 </div>
 
-<div class="site-wrapper">
+<div id="home">
 
   <!-- HEADER -->
-  <header class="site-header">
-    <div class="site-title">
-      <span>Architecture</span> / Digital Garden
+  <div class="site-head">
+    <div class="site-head-label">Digital Garden · Architecture Theory · 2026</div>
+    <div class="big-title" id="bt">
+      ARCHITECTURAL<br>RESOLUTION
+      <span class="ghost">ARCHITECTURAL<br>RESOLUTION</span>
+      <span class="ghost2">ARCHITECTURAL<br>RESOLUTION</span>
     </div>
-    <nav class="site-nav">
-      <a href="index.html">Home</a>
-      <a href="blogs.html">Blogs</a>
-      <a href="thoughts.html">Thoughts</a>
-      <a href="study.html">Study</a>
-      <a href="works.html">Works</a>
-    </nav>
-  </header>
+    <div class="title-bar"></div>
+  </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-text">
-      <div class="hero-label">Architecture · Theory · Practice</div>
-      <h1>A Garden<br>of <em>Building</em><br>Arguments</h1>
-    </div>
-    <div class="hero-meta">
-      <p>Notes on architectural resolution, structural legibility, and the density of meaning in built form. Fragments planted in order to grow.</p>
-      <div class="hero-coord">
-        34.0522° N, 118.2437° W &nbsp;·&nbsp; Los Angeles
-      </div>
-    </div>
-  </section>
+  <div class="intro-block">
+    <p>A working theory of spatial resolution — nine entries on fragmentation, commons, interface, and a system being built. Not finished. Growing.</p>
+  </div>
 
-  <!-- ENTRIES SECTION -->
-  <section class="entries" id="notes">
-    <div class="section-chrome">
-      <span class="section-num">01</span>
-      <span class="section-title-text">Recent Notes</span>
-      <div class="section-rule"></div>
-    </div>
+  <!-- ENTRIES -->
+  <div class="entries-wrap">
 
-    <div class="entry-grid">
+    <a class="e-row" href="#" onclick="op(event,'e1')">
+      <span class="e-num">01</span>
+      <span class="e-title">Architectural Resolution as Triaxial Vector</span>
+      <span class="e-sub">Against the scalar model</span>
+      <span class="e-tag" style="color:var(--r)">Framework</span>
+    </a>
+    <a class="e-row" href="#" onclick="op(event,'e2')">
+      <span class="e-num">02</span>
+      <span class="e-title">The Armature Problem</span>
+      <span class="e-sub">New Babylon / Constant / Woods</span>
+      <span class="e-tag" style="color:var(--b)">Theory</span>
+    </a>
+    <a class="e-row" href="#" onclick="op(event,'e3')">
+      <span class="e-num">03</span>
+      <span class="e-title">Who Assigns the Semantic Score?</span>
+      <span class="e-sub">Colonial gaze as incompetence</span>
+      <span class="e-tag" style="color:var(--g)">Political</span>
+    </a>
+    <a class="e-row" href="#" onclick="op(event,'e4')">
+      <span class="e-num">04</span>
+      <span class="e-title">The Gap</span>
+      <span class="e-sub">Resolution loss, drawing → building</span>
+      <span class="e-tag" style="color:#6a1a8c">Ontology</span>
+    </a>
+    <a class="e-row" href="#" onclick="op(event,'e5')">
+      <span class="e-num">05</span>
+      <span class="e-title">Resolution as Commons</span>
+      <span class="e-sub">Detail as distributed permission</span>
+      <span class="e-tag" style="color:var(--y)">Commons</span>
+    </a>
+    <a class="e-row" href="#" onclick="op(event,'e6')">
+      <span class="e-num">06</span>
+      <span class="e-title">From Fragmentation to Interface</span>
+      <span class="e-sub">Keser → Koolhaas → commons</span>
+      <span class="e-tag" style="color:var(--mid)">Synthesis</span>
+    </a>
 
-      <!-- Wide featured entry -->
-      <a class="entry-card wide" href="#">
-        <div class="wide-left">
-          <div class="entry-tag">Framework · Resolution</div>
-          <h2 class="entry-title">Architectural Resolution as Triaxial Vector</h2>
-          <p class="entry-body">Resolution is not a scalar. The framework proposes three independent axes — Formal, Structural, Semantic — that together define a building's informational signature.</p>
-          <span class="entry-date">2026 · 03 · 20</span>
-        </div>
-        <div class="wide-right">
-          <p class="entry-excerpt">If resolution were scalar, Lebbeus Woods and Mies van der Rohe would occupy the same position. They do not. The three axes explain why — and that separation is the argument.</p>
-        </div>
+    <div class="trilogy-wrap">
+      <a class="e-row" href="#" onclick="op(event,'e7')">
+        <span class="e-num">07</span>
+        <span class="e-title">The Space That Watches Itself</span>
+        <span class="e-sub">Room level — system as narrator</span>
+        <span class="e-tag" style="color:var(--pk)">Open 1/3</span>
       </a>
-
-      <!-- Regular entries -->
-      <a class="entry-card" href="#">
-        <div class="entry-tag">Case Study · Morphosis</div>
-        <h2 class="entry-title">Caltrans District 7 and the Formal Extreme</h2>
-        <p class="entry-body">The perforated aluminium double-skin as a limit case — articulation density at maximum, form as environmental readout.</p>
-        <span class="entry-date">2026 · 03 · 14</span>
+      <a class="e-row" href="#" onclick="op(event,'e8')">
+        <span class="e-num">08</span>
+        <span class="e-title">A Day Inside a Space That Knows Where Everything Is</span>
+        <span class="e-sub">Object level — the inhabitant</span>
+        <span class="e-tag" style="color:var(--pk)">Open 2/3</span>
       </a>
-
-      <a class="entry-card" href="#">
-        <div class="entry-tag">Case Study · Frei Otto</div>
-        <h2 class="entry-title">Force Path as Argument</h2>
-        <p class="entry-body">Munich Olympic Roof and structural legibility — when the force path IS the meaning, and nothing needs to be added.</p>
-        <span class="entry-date">2026 · 03 · 08</span>
+      <a class="e-row" href="#" onclick="op(event,'e9')">
+        <span class="e-num">09</span>
+        <span class="e-title">Whose Resolution Governs?</span>
+        <span class="e-sub">Body level — the household</span>
+        <span class="e-tag" style="color:var(--pk)">Open 3/3</span>
       </a>
-
-      <a class="entry-card" href="#">
-        <div class="entry-tag">Speculation · Decolonial</div>
-        <h2 class="entry-title">Who Assigns the Semantic Score?</h2>
-        <p class="entry-body">Vernacular and indigenous architecture gets misclassified as Raw Matter — not because the meaning is absent, but because the gaze doesn't carry the competency to read it.</p>
-        <span class="entry-date">2026 · 02 · 28</span>
-      </a>
-
-      <a class="entry-card" href="#">
-        <div class="entry-tag">Reading · Lebbeus Woods</div>
-        <h2 class="entry-title">Speculative Rupture at D–A–C</h2>
-        <p class="entry-body">Every element carries political, memorial, and philosophical argument simultaneously. Structural logic deliberately anti-engineering. The position that makes three axes necessary.</p>
-        <span class="entry-date">2026 · 02 · 19</span>
-      </a>
-
-      <a class="entry-card" href="#">
-        <div class="entry-tag">Theory · Politics</div>
-        <h2 class="entry-title">The Politics of Semantic Muteness</h2>
-        <p class="entry-body">Developer housing is systematically pushed toward semantic mute not by accident but by economics. High semantic resolution requires cultural investment.</p>
-        <span class="entry-date">2026 · 02 · 11</span>
-      </a>
-
     </div>
-  </section>
 
-  <!-- MORPHOSIS ASCII PANEL -->
-  <section class="ascii-panel">
-    <div class="section-chrome">
-      <span class="section-num">02</span>
-      <span class="section-title-text">Surface Articulation</span>
-      <div class="section-rule"></div>
+  </div>
+
+  <!-- NODE GRAPH -->
+  <div id="graph-section">
+    <div class="graph-label">// Connection graph — click nodes to open</div>
+    <canvas id="gc"></canvas>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;">
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--r)"></span>Framework</span>
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--b)"></span>Theory</span>
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g)"></span>Political</span>
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#6a1a8c"></span>Ontology</span>
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y)"></span>Commons</span>
+      <span style="font-size:0.48rem;letter-spacing:0.1em;color:var(--mid);display:flex;align-items:center;gap:0.3rem;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pk)"></span>Voxal / Open</span>
     </div>
-    <div class="ascii-art" id="morphosis-ascii"><!-- generated by script --></div>
-    <div class="ascii-caption">Morphosis · Caltrans District 7 HQ · 2004 · Facade section at 1:500</div>
-  </section>
+  </div>
 
-  <!-- FORCE DIAGRAM SECTION -->
-  <section class="diagram-section" id="framework">
-    <div class="diagram-info">
-      <div class="section-chrome">
-        <span class="section-num">03</span>
-        <span class="section-title-text">Resolution Field</span>
-        <div class="section-rule"></div>
-      </div>
-      <h2>Three Axes, Eight Positions</h2>
-      <p>Hover nodes to read architect signatures. The spatial distance between Morphosis, Frei Otto, and Lebbeus Woods is the empirical argument for axis independence.</p>
-      <div class="tag-list">
-        <span class="tag">Formal</span>
-        <span class="tag">Structural</span>
-        <span class="tag">Semantic</span>
-      </div>
-    </div>
-    <div class="force-canvas">
-      <svg id="force-svg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid meet">
-        <!-- Background grid -->
-        <defs>
-          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(10,10,10,0.04)" stroke-width="0.5"/>
-          </pattern>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="2" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <rect width="480" height="320" fill="url(#grid)"/>
-
-        <!-- Axis lines -->
-        <line x1="60" y1="260" x2="420" y2="260" stroke="rgba(192,57,43,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
-        <line x1="60" y1="260" x2="60" y2="30"  stroke="rgba(26,122,71,0.3)"  stroke-width="1" stroke-dasharray="4,3"/>
-        <line x1="60" y1="260" x2="20" y2="290"  stroke="rgba(29,107,181,0.3)" stroke-width="1" stroke-dasharray="4,3"/>
-
-        <!-- Axis labels -->
-        <text x="425" y="264" font-family="'DM Mono', monospace" font-size="8" fill="rgba(192,57,43,0.7)" letter-spacing="1">FORMAL</text>
-        <text x="14"  y="24"  font-family="'DM Mono', monospace" font-size="8" fill="rgba(26,122,71,0.7)"  letter-spacing="1">SEMANTIC</text>
-        <text x="2"   y="298" font-family="'DM Mono', monospace" font-size="8" fill="rgba(29,107,181,0.7)" letter-spacing="1">STRUCT</text>
-
-        <!-- Corner labels (faint) -->
-        <text x="66" y="35"  font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-L-M</text>
-        <text x="245" y="35" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-L-M</text>
-        <text x="360" y="115" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-L-C</text>
-        <text x="130" y="115" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-L-C</text>
-        <text x="66"  y="270" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">D-A-M</text>
-        <text x="245" y="270" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-A-M</text>
-        <text x="360" y="274" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,10,10,0.15)" letter-spacing="0.5">A-A-C</text>
-        <text x="128" y="282" font-family="'DM Mono', monospace" font-size="7" fill="rgba(109,40,217,0.5)" letter-spacing="0.5">D-A-C</text>
-
-        <!-- Cube wireframe -->
-        <polygon points="70,250 265,250 340,290 145,290" fill="rgba(26,58,92,0.04)" stroke="rgba(10,10,10,0.1)" stroke-width="0.5"/>
-        <polygon points="70,100 265,100 340,140 145,140" fill="rgba(192,57,43,0.04)" stroke="rgba(10,10,10,0.1)" stroke-width="0.5"/>
-        <line x1="70"  y1="100" x2="70"  y2="250" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
-        <line x1="265" y1="100" x2="265" y2="250" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
-        <line x1="340" y1="140" x2="340" y2="280" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
-        <line x1="145" y1="140" x2="145" y2="280" stroke="rgba(10,10,10,0.08)" stroke-width="0.5"/>
-
-        <!-- MORPHOSIS — A-L-C -->
-        <g class="arch-node" data-name="Morphosis" data-sig="F:97 · S:72 · M:55" data-oct="A–L–C" data-col="#C0392B">
-          <circle cx="326" cy="108" r="14" fill="rgba(192,57,43,0.15)" stroke="#C0392B" stroke-width="1"/>
-          <circle cx="326" cy="108" r="7"  fill="#C0392B"/>
-          <text x="342" y="106" font-family="'DM Mono', monospace" font-size="9" fill="#C0392B" font-style="italic">Morphosis</text>
-        </g>
-
-        <!-- FREI OTTO — D-L-C -->
-        <g class="arch-node" data-name="Frei Otto" data-sig="F:18 · S:97 · M:38" data-oct="D–L–C" data-col="#1D6BB5">
-          <circle cx="76" cy="108" r="14" fill="rgba(29,107,181,0.15)" stroke="#1D6BB5" stroke-width="1"/>
-          <circle cx="76" cy="108" r="7"  fill="#1D6BB5"/>
-          <text x="92" y="106" font-family="'DM Mono', monospace" font-size="9" fill="#1D6BB5" font-style="italic">Frei Otto</text>
-        </g>
-
-        <!-- LEBBEUS WOODS — D-A-C -->
-        <g class="arch-node" data-name="Lebbeus Woods" data-sig="F:30 · S:07 · M:97" data-oct="D–A–C ★" data-col="#6D28D9">
-          <circle cx="143" cy="278" r="16" fill="rgba(109,40,217,0.12)" stroke="#6D28D9" stroke-width="1"/>
-          <circle cx="143" cy="278" r="8"  fill="#6D28D9"/>
-          <text x="162" y="276" font-family="'DM Mono', monospace" font-size="9" fill="#6D28D9" font-style="italic">L. Woods</text>
-          <text x="162" y="287" font-family="'DM Mono', monospace" font-size="7" fill="rgba(109,40,217,0.6)">★ proof-of-concept</text>
-        </g>
-
-        <!-- LIBESKIND — A-A-C -->
-        <g class="arch-node" data-name="Libeskind" data-sig="F:55 · S:12 · M:95" data-oct="A–A–C" data-col="#1A7A47">
-          <circle cx="290" cy="210" r="9" fill="rgba(26,122,71,0.15)" stroke="#1A7A47" stroke-width="1"/>
-          <circle cx="290" cy="210" r="5" fill="#1A7A47"/>
-          <text x="303" y="213" font-family="'DM Mono', monospace" font-size="9" fill="#1A7A47" font-style="italic">Libeskind</text>
-        </g>
-
-        <!-- E.O. MOSS -->
-        <g class="arch-node" data-name="E. O. Moss" data-sig="F:40 · S:35 · M:60" data-oct="A–(AL)–C" data-col="#B45309">
-          <circle cx="252" cy="148" r="9" fill="rgba(180,83,9,0.15)" stroke="#B45309" stroke-width="1"/>
-          <circle cx="252" cy="148" r="5" fill="#B45309"/>
-          <text x="265" y="146" font-family="'DM Mono', monospace" font-size="9" fill="#B45309" font-style="italic">E.O.Moss</text>
-        </g>
-
-        <!-- Tooltip -->
-        <g id="tooltip" opacity="0" pointer-events="none">
-          <rect id="tt-bg" x="0" y="0" width="160" height="54" rx="2" fill="rgba(10,10,10,0.88)" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
-          <text id="tt-name" x="0" y="0" font-family="'DM Mono', monospace" font-size="10" fill="#f5f0e8" font-weight="500"/>
-          <text id="tt-sig"  x="0" y="0" font-family="'DM Mono', monospace" font-size="8.5" fill="rgba(245,240,232,0.55)"/>
-          <text id="tt-oct"  x="0" y="0" font-family="'DM Mono', monospace" font-size="8.5" fill="rgba(245,240,232,0.4)"/>
-        </g>
-      </svg>
-    </div>
-  </section>
-
-  <!-- ANNOTATION STRIP -->
-  <section class="annotation-strip">
-    <div class="annotation-item">
-      <div class="annotation-num">3<sup>×</sup></div>
-      <div class="annotation-label">Independent Axes</div>
-      <p class="annotation-text">Formal · Structural · Semantic move independently. Extreme density on one predicts nothing about the others.</p>
-    </div>
-    <div class="annotation-item">
-      <div class="annotation-num">8</div>
-      <div class="annotation-label">Named Positions</div>
-      <p class="annotation-text">Total Construct, Emergent Ethics, Speculative Rupture — eight corners of the resolution cube.</p>
-    </div>
-    <div class="annotation-item">
-      <div class="annotation-num">5</div>
-      <div class="annotation-label">Architect Signatures</div>
-      <p class="annotation-text">Morphosis, Frei Otto, Libeskind, E.O.Moss, Lebbeus Woods — each at a different corner of the field.</p>
-    </div>
-    <div class="annotation-item">
-      <div class="annotation-num">1<sup>★</sup></div>
-      <div class="annotation-label">Proof Position</div>
-      <p class="annotation-text">D–A–C: the position that makes three axes necessary. No scalar model can locate Lebbeus Woods here.</p>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="site-footer" id="about">
-    <div class="footer-copy">
-      Architecture Digital Garden · SCI-Arc · 2026 · Growing
-    </div>
-    <div class="footer-links">
-      <a href="#">Github</a>
-      <a href="#">Framework</a>
-      <a href="#">RSS</a>
-    </div>
+  <footer>
+    <span>ARCHITECTURAL RESOLUTION — DIGITAL GARDEN</span>
+    <span>9 ENTRIES · GROWING · 2026</span>
   </footer>
-
 </div>
 
+<!-- ══════════════ ENTRY PAGES ══════════════ -->
+
+<div class="ep scanlines" id="e1">
+<div class="ep-inner">
+  <div class="ep-bg-num">01</div>
+  <div class="ep-nav">
+    <button class="back" onclick="cl('e1')">← Index</button>
+    <span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--r)">Framework</span>
+  </div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 01</span>
+    <div class="ep-h1" data-t="Architectural Resolution as Triaxial Vector">Architectural Resolution<br>as Triaxial<br>Vector</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--r) 60%,var(--g) 60%,var(--g) 80%,var(--b) 80%)"></div>
+  </div>
+  <div class="ep-sub">Against the scalar model — F / S / M as independent axes</div>
+  <div class="ep-glitch-band">
+    <span style="left:0;width:58%;background:var(--r)"></span>
+    <span style="left:60%;width:22%;background:var(--g)"></span>
+    <span style="left:85%;width:15%;background:var(--b)"></span>
+  </div>
+  <div class="ep-body">
+    <p>Resolution treated as a single dial — more detail, more precision, more "completion" — is a weak critical instrument. It evaluates what a building looks like rather than what it does. A scalar model cannot accommodate the fact that Lebbeus Woods and Mies van der Rohe occupy the same "low resolution" position in conventional discourse, yet are doing entirely different things.</p>
+    <p>Three axes, each independently variable:</p>
+    <div class="ax-cards">
+      <div class="ax-c"><div class="ax-letter ax-f">F</div><div class="ax-name ax-f">Formal</div><div class="ax-poles"><span>Articulated</span><span>Diffuse</span></div><div class="ax-ind">Observable: joint density per m²</div></div>
+      <div class="ax-c"><div class="ax-letter ax-s">S</div><div class="ax-name ax-s">Structural</div><div class="ax-poles"><span>Legible</span><span>Alegible</span></div><div class="ax-ind">Observable: legibility of force path</div></div>
+      <div class="ax-c"><div class="ax-letter ax-m">M</div><div class="ax-name ax-m">Semantic</div><div class="ax-poles"><span>Charged</span><span>Mute</span></div><div class="ax-ind">Observable: active connotative layers</div></div>
+    </div>
+    <div class="oct">
+      <div class="oc"><div class="oc-code">A–L–C</div><div class="oc-name">Total Construct</div><div class="oc-eg">Morphosis</div></div>
+      <div class="oc"><div class="oc-code">A–L–M</div><div class="oc-name">Technical Sublime</div><div class="oc-eg">Nervi</div></div>
+      <div class="oc"><div class="oc-code">A–A–C</div><div class="oc-name">Semantic Object</div><div class="oc-eg">Gehry</div></div>
+      <div class="oc"><div class="oc-code">A–A–M</div><div class="oc-name">Pure Skin</div><div class="oc-eg">Developer</div></div>
+      <div class="oc"><div class="oc-code">D–L–C</div><div class="oc-name">Ethical Field</div><div class="oc-eg">Frei Otto</div></div>
+      <div class="oc"><div class="oc-code">D–L–M</div><div class="oc-name">Structural Silence</div><div class="oc-eg">Mies</div></div>
+      <div class="oc hi"><div class="oc-code" style="color:#6a1a8c">D–A–C</div><div class="oc-name" style="color:#6a1a8c">Speculative Rupture</div><div class="oc-eg">Lebbeus Woods</div></div>
+      <div class="oc"><div class="oc-code">D–A–M</div><div class="oc-name">Raw Matter</div><div class="oc-eg">Vernacular?</div></div>
+    </div>
+    <p>The critical proof is D–A–C. If resolution were scalar, Woods and Mies occupy the same zone. They do not. Mies: D–L–M. Woods: D–A–C. The three axes are genuinely independent. That independence is the framework's original contribution.</p>
+    <div class="sigs">
+      <div class="sr"><div class="sn">MORPHOSIS</div><div class="sbars"><div class="sbr"><span class="sal">F</span><div class="st"><div class="sf" style="width:92%;background:var(--r)"></div></div></div><div class="sbr"><span class="sal">S</span><div class="st"><div class="sf" style="width:78%;background:var(--b)"></div></div></div><div class="sbr"><span class="sal">M</span><div class="st"><div class="sf" style="width:72%;background:var(--g)"></div></div></div></div><div class="sc">A–L–C</div></div>
+      <div class="sr"><div class="sn">FREI OTTO</div><div class="sbars"><div class="sbr"><span class="sal">F</span><div class="st"><div class="sf" style="width:18%;background:var(--r)"></div></div></div><div class="sbr"><span class="sal">S</span><div class="st"><div class="sf" style="width:95%;background:var(--b)"></div></div></div><div class="sbr"><span class="sal">M</span><div class="st"><div class="sf" style="width:65%;background:var(--g)"></div></div></div></div><div class="sc">D–L–C</div></div>
+      <div class="sr"><div class="sn">MIES</div><div class="sbars"><div class="sbr"><span class="sal">F</span><div class="st"><div class="sf" style="width:20%;background:var(--r)"></div></div></div><div class="sbr"><span class="sal">S</span><div class="st"><div class="sf" style="width:85%;background:var(--b)"></div></div></div><div class="sbr"><span class="sal">M</span><div class="st"><div class="sf" style="width:15%;background:var(--g)"></div></div></div></div><div class="sc">D–L–M</div></div>
+      <div class="sr"><div class="sn" style="color:#6a1a8c">L. WOODS</div><div class="sbars"><div class="sbr"><span class="sal">F</span><div class="st"><div class="sf" style="width:35%;background:#6a1a8c"></div></div></div><div class="sbr"><span class="sal">S</span><div class="st"><div class="sf" style="width:10%;background:#6a1a8c"></div></div></div><div class="sbr"><span class="sal">M</span><div class="st"><div class="sf" style="width:98%;background:#6a1a8c"></div></div></div></div><div class="sc" style="color:#6a1a8c">D–A–C</div></div>
+    </div>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e2')">The Armature Problem</a><a href="#" onclick="op(event,'e4')">The Gap</a><a href="#" onclick="op(event,'e5')">Resolution as Commons</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e2">
+<div class="ep-inner">
+  <div class="ep-bg-num">02</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e2')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--b)">Theory</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 02</span>
+    <div class="ep-h1" data-t="The Armature Problem">The Armature<br>Problem</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--b) 50%,var(--g) 50%,var(--g) 72%,transparent 72%)"></div>
+  </div>
+  <div class="ep-sub">When structure overwhelms the field it was built to free</div>
+  <div class="ep-glitch-band"><span style="left:10%;width:40%;background:var(--b)"></span><span style="left:55%;width:18%;background:var(--g)"></span></div>
+  <div class="ep-body">
+    <p>Constant Nieuwenhuys's New Babylon (1956–74) was designed as a planet-spanning megastructure for <em>homo ludens</em> — the playing human freed from labour. Sectors were continuously reconfigurable by inhabitants. The Structural axis was deliberately Alegible. The Semantic axis was to be held open — generated by collective inhabitation over time, not authored by the architect.</p>
+    <blockquote>Its architecture was to provide a complex armature on which could be woven endlessly new, unpredictably personal urban experiences, determined by ever-changing individual desires.<cite>— Lebbeus Woods, "Constant Vision" (2009)</cite></blockquote>
+    <p>But Woods names the project's internal contradiction: the architecture of New Babylon seemed to overwhelm such playful, radical spontaneity by its sheer weight and monumental scale. This is the armature problem. The megastructure's resolution signature was too dominant. The armature could not stay mute.</p>
+    <h3>The Deferring Position</h3>
+    <p>New Babylon aimed for a third semantic condition: <span class="kt">Deferring</span> — structured to receive charge from outside, semantically open by design. The armature problem is precisely that the armature's own resolution overwhelmed this latency before inhabitants could charge it. The Deferring position requires structural and formal axes held below the threshold where they begin generating their own semantic content.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e1')">Triaxial Framework</a><a href="#" onclick="op(event,'e3')">Who Assigns the Semantic Score?</a><a href="#" onclick="op(event,'e4')">The Gap</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e3">
+<div class="ep-inner">
+  <div class="ep-bg-num">03</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e3')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--g)">Political</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 03</span>
+    <div class="ep-h1" data-t="Who Assigns the Semantic Score?">Who Assigns<br>the Semantic<br>Score?</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--g) 70%,var(--y) 70%)"></div>
+  </div>
+  <div class="ep-sub">The colonial gaze as incompetence, not absence</div>
+  <div class="ep-glitch-band"><span style="left:0;width:35%;background:var(--g)"></span><span style="left:38%;width:45%;background:var(--y);opacity:0.5"></span></div>
+  <div class="ep-body">
+    <p>The triaxial framework assumes an observer capable of counting connotative layers. But who is that observer, and what competencies do they bring? The question is not merely methodological. It is political.</p>
+    <p>A vernacular building may carry extraordinary semantic density for its community — layers of genealogy, cosmological orientation, social negotiation, material memory — while registering as Raw Matter (D–A–M) on a framework calibrated to Western critical discourse. What looks like absence is illegibility. The colonial gaze mistakes its own incompetence for the building's failure.</p>
+    <h3>Resolution as Market Signal</h3>
+    <p>Developers suppress Semantic resolution because it requires cultural competency to read — and cultural competency cannot be monetised efficiently. A building that means something specific to a specific community cannot be sold to everyone. The framework maps that suppression exactly.</p>
+    <p>Lebbeus Woods at D–A–C is already a decolonial gesture. He refuses structural legibility precisely to overload the Semantic axis. Its illegibility is not failure — it is refusal.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e2')">The Armature Problem</a><a href="#" onclick="op(event,'e5')">Resolution as Commons</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e4">
+<div class="ep-inner">
+  <div class="ep-bg-num">04</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e4')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:#6a1a8c">Ontology</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 04</span>
+    <div class="ep-h1" data-t="The Gap">The<br>Gap</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,#6a1a8c 30%,var(--pk) 30%,var(--pk) 50%,transparent 50%)"></div>
+  </div>
+  <div class="ep-sub">Resolution loss between drawing and building</div>
+  <div class="ep-glitch-band"><span style="left:20%;width:25%;background:#6a1a8c"></span><span style="left:48%;width:30%;background:var(--pk);opacity:0.4"></span></div>
+  <div class="ep-body">
+    <p>The triaxial framework was developed to measure the resolution of built things. But Lebbeus Woods dissolves the boundary between drawing and building — and reveals that the framework has been measuring the wrong thing.</p>
+    <blockquote>I feel I'm making architecture. I believe the building comes into existence as soon as it's drawn.<cite>— Lebbeus Woods</cite></blockquote>
+    <blockquote>When you make a drawing — that is not a fantasy at all. That is reality.<cite>— Lebbeus Woods, conversation with Raimund Abraham at La Tourette</cite></blockquote>
+    <h3>Resolution Loss as Measurement</h3>
+    <p>This gives the framework a new dimension: <span class="kt">Resolution Loss in Translation</span> — the gap between the F/S/M signature of the drawn architecture and the built realisation. For Woods, that gap was usually zero. For Morphosis, the built Caltrans HQ is a partial translation of a higher-resolution schema. For developer housing, the gap is maximal.</p>
+    <p>Woods would say: you have described the resolution of the translation, not the resolution of the architecture. The most important critical question is not where a building sits on the cube, but how much it lost getting there.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e1')">Triaxial Framework</a><a href="#" onclick="op(event,'e2')">The Armature Problem</a><a href="#" onclick="op(event,'e6')">From Fragmentation to Interface</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e5">
+<div class="ep-inner">
+  <div class="ep-bg-num">05</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e5')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--y)">Commons</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 05</span>
+    <div class="ep-h1" data-t="Resolution as Commons">Resolution<br>as Commons</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--y) 55%,var(--r) 55%,var(--r) 75%,transparent 75%)"></div>
+  </div>
+  <div class="ep-sub">Detail as distributed permission</div>
+  <div class="ep-glitch-band"><span style="left:0;width:55%;background:var(--y)"></span><span style="left:57%;width:20%;background:var(--r);opacity:0.6"></span></div>
+  <div class="ep-body">
+    <p>Resolution treated as an object's finish collapses into taste. Stan Allen's account of field conditions opens a different reading: resolution is not a property of an object but the behaviour of a relational matrix — porous, locally interconnected, organised less by overall shape than by internal connection rules. <em>Resolution belongs to the between.</em></p>
+    <p>Once resolution is understood as an interface logic, it stops being synonymous with density and starts reading as governance. The question is no longer how intricate the parts are, but whether the system multiplies possible relations over time — or hardens into a single authorised configuration.</p>
+    <p>Commons depends on whether the built environment is subject to collective transformation, not merely collective access. Resolution distributes agency. It decides whether users are authors or spectators.</p>
+    <div class="tb">
+      <h3>The Assembly Test</h3>
+      <ul class="tl">
+        <li>Can it be undone without cascading damage?</li>
+        <li>Are its local connection rules legible to someone without specialist training?</li>
+        <li>Does it tolerate variation and improvisation?</li>
+        <li>Does it support repair and substitution over time?</li>
+        <li>Does it reserve tactical space for users — room the architect never named?</li>
+      </ul>
+    </div>
+    <p>When resolution is organised as a field of negotiable interfaces — porous, locally connected, rewriteable — it becomes <span class="kt">commons-capable</span>: detail as distributed permission.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e1')">Triaxial Framework</a><a href="#" onclick="op(event,'e3')">Who Assigns the Semantic Score?</a><a href="#" onclick="op(event,'e6')">From Fragmentation to Interface</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e6">
+<div class="ep-inner">
+  <div class="ep-bg-num">06</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e6')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--mid)">Synthesis</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 06</span>
+    <div class="ep-h1" data-t="From Fragmentation to Interface">From<br>Fragmentation<br>to Interface</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--r) 25%,var(--b) 25%,var(--b) 55%,var(--g) 55%,var(--g) 75%,var(--y) 75%)"></div>
+  </div>
+  <div class="ep-sub">Keser → Koolhaas → commons — and the activating link</div>
+  <div class="ep-glitch-band"><span style="left:0;width:25%;background:var(--r)"></span><span style="left:27%;width:30%;background:var(--b)"></span><span style="left:60%;width:20%;background:var(--g)"></span></div>
+  <div class="ep-body">
+    <p>Mümün Keser's spatial fragmentation work operates at the intersection of procedural computation and speculative architecture — a generative framework where space emerges from rule-driven processes rather than fixed formal decisions. His core commitment: architects should design workflows as much as they design buildings. Every artifact is a temporal slice — a momentary resolution within a continuous field of possibility.</p>
+    <p>The OMA Maison à Bordeaux (1998) provides the crucial precedent. A hydraulic elevator platform moves vertically through openings cut in the floor slabs. At the lower level it is part of the kitchen, at mid-level it completes the living room floor, above it becomes a private study. As the platform moves, the house literally reconfigures around the occupant.</p>
+    <blockquote>The movement of the elevator continuously changes the architecture of the house. A machine is its heart.<cite>— Rem Koolhaas</cite></blockquote>
+    <h3>The Missing Link</h3>
+    <p>The theoretical trajectory — spatial fragmentation → commons/resolution → dynamic space — reaches a gap. What <em>activates</em> the transition from fragmented potential to collective spatial experience? The answer converges on interface.</p>
+    <p><span class="kt">Interface is not a surface but a spatial condition.</span> It is the mechanism by which resolution shifts along the spectrum — by which a boundary becomes more or less porous, by which a fragment connects to its neighbours, by which an individual encounter becomes a collective negotiation.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e1')">Triaxial Framework</a><a href="#" onclick="op(event,'e5')">Resolution as Commons</a><a href="#" onclick="op(event,'e7')">The Space That Watches Itself →</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e7">
+<div class="ep-inner">
+  <div class="ep-bg-num">07</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e7')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--pk)">Open · Voxal 1/3</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 07</span>
+    <div class="ep-h1" data-t="The Space That Watches Itself">The Space<br>That Watches<br>Itself</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--pk) 80%,var(--r) 80%)"></div>
+  </div>
+  <div class="ep-sub">Room level — the system as narrator</div>
+  <div class="ep-glitch-band"><span style="left:0;width:80%;background:var(--pk)"></span><span style="left:82%;width:18%;background:var(--r);opacity:0.5"></span></div>
+  <div class="ep-body">
+    <p>At 06:43 the occupant's breathing pattern shifts. Not waking yet — a micro-adjustment, the body beginning its return. The room has been holding this information for seven hours alongside seventeen other variables: the CO₂ curve, the ambient temperature drift, the last recorded position of the left AirPod, the fact that the standing desk was left at 112cm when the preferred working height is 97cm, the unopened package near the entrance that has been there for four days.</p>
+    <p>None of this is surveillance. It is the condition of being a space that has decided to pay attention.</p>
+    <h3>Active Infrastructure</h3>
+    <p>Voxal is a multi-agent spatial intelligence ecosystem. Its central claim: <em>space is no longer static background — it becomes active infrastructure.</em> Macro Agents handle room-level reconfiguration — the skeleton. Meso Agents handle furniture and functional nodes — the organs. Micro Agents handle the immediate interface between person and system — the nerve endings.</p>
+    <p>The three scales are not a product hierarchy. They are a resolution argument. Each operates at a different spatial frequency. Conflating them produces a system that cannot do any of them well.</p>
+    <h3>Local Intelligence as Sovereignty</h3>
+    <p>The system's intelligence is deliberately local. The household's memory of where you put the USB-C cable last Tuesday, its model of your sleep schedule — this is not data to be uploaded. It is the cognitive sediment of a life lived in a specific place. It should stay there.</p>
+    <p>At 07:12 the occupant is awake. The room has been working. The question the room cannot answer is whether this is care or something else.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Continues in</div><div class="rel-links"><a href="#" onclick="op(event,'e8')">A Day Inside a Space That Knows Where Everything Is →</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e8">
+<div class="ep-inner">
+  <div class="ep-bg-num">08</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e8')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--pk)">Open · Voxal 2/3</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 08</span>
+    <div class="ep-h1" data-t="A Day Inside a Space That Knows Where Everything Is">A Day Inside<br>a Space That<br>Knows</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--r) 40%,var(--pk) 40%)"></div>
+  </div>
+  <div class="ep-sub">Object level — the inhabitant</div>
+  <div class="ep-glitch-band"><span style="left:5%;width:40%;background:var(--r)"></span><span style="left:48%;width:45%;background:var(--pk)"></span></div>
+  <div class="ep-body">
+    <p>The first thing you notice is not what the space does. It is what you stop doing.</p>
+    <p>You stop the low-grade scan — the background process that runs in every human who has ever lost their keys, their charger, the specific cable that only works for that one device. In a Voxal space, the objects have been indexed. You say <em>I need the thing that charges the iPhone</em> and the system produces three candidates. The relevant Meso Agent orients toward you.</p>
+    <h3>AI Furniture Logic</h3>
+    <p>Traditional furniture logic makes the container legible to the human. The bookshelf displays so you can scan. AI furniture logic inverts this: the container no longer needs to be legible because the system holds the index. This is a different theory of what furniture is for. What it frees is attention — quietly, in the grain of a day.</p>
+    <h3>What Gets Lost</h3>
+    <p>There is a competency that comes from managing your own environment: the spatial memory, the categorical thinking, the physical negotiation with your own accumulation. The knowledge the system provides is functionally equivalent to knowing yourself. The embodied relationship is not.</p>
+    <p>The friction the system removes was not only friction. Some of it was the texture of inhabitation. The space has learned you. Whether you have learned the space — that question it cannot answer.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Trilogy</div><div class="rel-links"><a href="#" onclick="op(event,'e7')">← The Space That Watches Itself</a><a href="#" onclick="op(event,'e9')">Whose Resolution Governs? →</a></div></div>
+</div></div>
+
+<div class="ep scanlines" id="e9">
+<div class="ep-inner">
+  <div class="ep-bg-num">09</div>
+  <div class="ep-nav"><button class="back" onclick="cl('e9')">← Index</button><span style="font-size:0.45rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--pk)">Open · Voxal 3/3</span></div>
+  <div class="ep-title-wrap">
+    <span class="ep-num-small">Entry 09</span>
+    <div class="ep-h1" data-t="Whose Resolution Governs?">Whose<br>Resolution<br>Governs?</div>
+    <div class="ep-bar" style="background:linear-gradient(90deg,var(--pk) 35%,var(--r) 35%,var(--r) 60%,var(--b) 60%,var(--b) 80%,transparent 80%)"></div>
+  </div>
+  <div class="ep-sub">Body level — the household</div>
+  <div class="ep-glitch-band"><span style="left:0;width:35%;background:var(--pk)"></span><span style="left:37%;width:25%;background:var(--r)"></span><span style="left:65%;width:20%;background:var(--b);opacity:0.5"></span></div>
+  <div class="ep-body">
+    <p>The Bordeaux house had one human whose movement drove the reconfiguration. Koolhaas designed the elevator for Lemoine — one body, one trajectory, one set of needs. The system was designed for a subject. The subject was singular.</p>
+    <p>Voxal is designed for a household. This changes everything that the previous two entries left unasked.</p>
+    <h3>The Multi-User Problem</h3>
+    <p>The multi-resolution architecture handles concurrent tasks elegantly. But concurrent tasks are not the same as concurrent subjects. The system can manage a lighting query and a retrieval query simultaneously. What it cannot do cleanly is hold two people's contradictory preferences as equally valid without appointing a winner.</p>
+    <p>Consider the thermal scenario: two people, different preferred temperatures, one system. Whatever algorithm resolves the conflict — average, hierarchy, whoever woke up first — that algorithm is governance. It is making a political decision about whose comfort takes precedence, dressed in the language of optimisation.</p>
+    <h3>Commons or Enclosure?</h3>
+    <p>High semantic accuracy at the individual level produces low semantic openness at the collective level. The space becomes very precisely <em>yours</em> — which means it has already stopped being available to become <em>ours</em>.</p>
+    <p>The question is not whether Voxal is good or bad. The question is whether a space can be both deeply responsive and genuinely open — whether every gain in resolution at the individual level costs something at the collective one.</p>
+    <p>The garden does not know. The project continues.</p>
+  </div>
+  <div class="rel"><div class="rel-l">/// Related</div><div class="rel-links"><a href="#" onclick="op(event,'e8')">← A Day Inside a Space</a><a href="#" onclick="op(event,'e5')">Resolution as Commons</a><a href="#" onclick="op(event,'e3')">Who Assigns the Semantic Score?</a></div></div>
+</div></div>
+
 <script>
-// ══════════════════════════════════════════════════
-//  ASCII BACKGROUND — Morphosis-inspired generation
-// ══════════════════════════════════════════════════
-(function() {
-  const canvas = document.getElementById('ascii-canvas');
-  const ctx = canvas.getContext('2d');
+// ── GLITCH BARS ──────────────────────────────────
+const gl = document.getElementById('glitch-layer');
+const gbColors = ['#e84e1b','#2e8b3a','#c8382a','#d4a80a','#1a4888','#e04060','#e84e1b','#2e8b3a'];
+const gbData = [
+  {top:'8%',  h:4,  w:'62%', ml:'0',    color:0, d:5,  delay:0,   on:'91%',on2:'92%',on3:'94%',on4:'96%', op:0.75, shift:'-4px', sx:1.02},
+  {top:'15%', h:18, w:'38%', ml:'30%',  color:1, d:7,  delay:1.2, on:'88%',on2:'90%',on3:'92%',on4:'95%', op:0.6,  shift:'3px',  sx:0.98},
+  {top:'31%', h:6,  w:'80%', ml:'0',    color:2, d:4.5,delay:2.1, on:'90%',on2:'91%',on3:'93%',on4:'96%', op:0.8,  shift:'-6px', sx:1},
+  {top:'42%', h:3,  w:'45%', ml:'25%',  color:3, d:6,  delay:0.7, on:'89%',on2:'91%',on3:'93%',on4:'97%', op:0.65, shift:'2px',  sx:1.01},
+  {top:'57%', h:22, w:'55%', ml:'0',    color:4, d:8,  delay:3.4, on:'92%',on2:'93%',on3:'95%',on4:'97%', op:0.5,  shift:'-2px', sx:0.99},
+  {top:'68%', h:5,  w:'70%', ml:'15%',  color:5, d:5.5,delay:1.8, on:'90%',on2:'92%',on3:'94%',on4:'96%', op:0.7,  shift:'5px',  sx:1.03},
+  {top:'79%', h:9,  w:'30%', ml:'50%',  color:6, d:6.5,delay:4.2, on:'87%',on2:'89%',on3:'92%',on4:'96%', op:0.55, shift:'-3px', sx:1},
+  {top:'88%', h:4,  w:'88%', ml:'0',    color:7, d:4,  delay:2.8, on:'91%',on2:'93%',on3:'95%',on4:'97%', op:0.8,  shift:'4px',  sx:1.02},
+];
+gbData.forEach(g => {
+  const el = document.createElement('div');
+  el.className = 'gb';
+  el.style.cssText = `
+    top:${g.top};height:${g.h}px;width:${g.w};margin-left:${g.ml};
+    background:${gbColors[g.color]};
+    --d:${g.d}s;--delay:${g.delay}s;--on:${g.on};--on2:${g.on2};
+    --on3:${g.on3};--on4:${g.on4};--op:${g.op};
+    --shift:${g.shift};--sx:${g.sx};
+  `;
+  gl.appendChild(el);
+});
 
-  // Morphosis-style characters: dense structural/architectural symbols
-  const CHARS_DENSE  = '▓▒░█▪▫◆◇■□▲△▴▵●○';
-  const CHARS_MID    = '┼╋┤├┬┴─│╔╗╚╝╠╣╦╩╬';
-  const CHARS_SPARSE = '·∙∘○◦⊙⊚⊛⊜';
-  const CHARS_GRID   = '┄┅┆┇┈┉┊┋';
-  const CHARS_GLITCH = '/\\|─═━┉';
+// ── NAVIGATION ──────────────────────────────────
+function op(e, id) {
+  if(e) e.preventDefault();
+  document.getElementById('home').style.display = 'none';
+  const pg = document.getElementById(id);
+  pg.classList.add('open');
+  window.scrollTo(0,0);
+}
+function cl(id) {
+  document.getElementById(id).classList.remove('open');
+  document.getElementById('home').style.display = 'block';
+  window.scrollTo(0,0);
+}
 
-  let W, H, cols, rows;
-  let cells = [];
-  let t = 0;
+// ── NODE GRAPH ──────────────────────────────────
+(function(){
+  const cv = document.getElementById('gc');
+  const cx = cv.getContext('2d');
+  const nodes = [
+    {id:'e1',label:'01',full:'Triaxial Vector',     x:0.5,  y:0.15, c:'#e84e1b',r:20},
+    {id:'e2',label:'02',full:'Armature Problem',    x:0.2,  y:0.38, c:'#1a4888',r:15},
+    {id:'e3',label:'03',full:'Semantic Score',      x:0.78, y:0.36, c:'#2e8b3a',r:15},
+    {id:'e4',label:'04',full:'The Gap',             x:0.28, y:0.63, c:'#6a1a8c',r:15},
+    {id:'e5',label:'05',full:'Commons',             x:0.72, y:0.6,  c:'#d4a80a',r:17},
+    {id:'e6',label:'06',full:'Interface',           x:0.5,  y:0.48, c:'#5a5040',r:19},
+    {id:'e7',label:'07',full:'Watches Itself',      x:0.18, y:0.82, c:'#e04060',r:13},
+    {id:'e8',label:'08',full:'Knows Everything',    x:0.5,  y:0.88, c:'#e04060',r:13},
+    {id:'e9',label:'09',full:'Governs?',            x:0.82, y:0.82, c:'#e04060',r:13},
+  ];
+  const edges=[['e1','e2'],['e1','e4'],['e1','e5'],['e1','e6'],['e2','e3'],['e2','e4'],['e3','e5'],['e4','e6'],['e4','e8'],['e5','e6'],['e5','e9'],['e5','e3'],['e6','e7'],['e7','e8'],['e8','e9'],['e9','e3']];
+  let W,H,hov=null,t=0;
 
-  // Noise function (simplified Perlin-like)
-  function noise(x, y, t) {
-    const v = Math.sin(x * 0.3 + t * 0.4) * Math.cos(y * 0.2 + t * 0.3)
-            + Math.sin(x * 0.7 + y * 0.5 + t * 0.2) * 0.5
-            + Math.cos(x * 0.15 - y * 0.22 + t * 0.15) * 0.3;
-    return (v + 1.8) / 3.6; // normalise to 0..1
+  function rsz(){
+    W=cv.offsetWidth;H=cv.offsetHeight;
+    cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;
+    cx.scale(devicePixelRatio,devicePixelRatio);
   }
+  function px(n){return{x:n.x*W,y:n.y*H};}
 
-  // Layered structural patterns — evokes Morphosis perforations
-  function morphosisNoise(x, y, t) {
-    const scale = 1;
-    // Layer 1: large structural grid
-    const grid = (Math.sin(x * 0.18 * scale + t * 0.08) > 0.7 ||
-                  Math.sin(y * 0.18 * scale - t * 0.06) > 0.7) ? 0.6 : 0;
-    // Layer 2: diagonal perforation pattern
-    const diag = Math.sin((x + y) * 0.22 * scale + t * 0.12) * 0.5 + 0.5;
-    // Layer 3: organic drift
-    const drift = noise(x * 0.04, y * 0.04, t * 0.5);
-    return Math.min(1, grid * 0.4 + diag * 0.3 + drift * 0.6);
-  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    // subtle paper grid
+    cx.strokeStyle='rgba(160,150,140,0.12)';cx.lineWidth=0.5;cx.setLineDash([]);
+    for(let x=0;x<W;x+=50){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+    for(let y=0;y<H;y+=50){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
 
-  function resize() {
-    W = canvas.offsetWidth;
-    H = canvas.offsetHeight;
-    canvas.width  = W;
-    canvas.height = H;
-
-    const charW = 11;
-    const charH = 18;
-    cols = Math.ceil(W / charW);
-    rows = Math.ceil(H / charH);
-    cells = [];
-    for (let r = 0; r < rows; r++) {
-      cells.push([]);
-      for (let c = 0; c < cols; c++) {
-        cells[r].push({
-          char: ' ',
-          opacity: 0,
-          targetOpacity: 0,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.3 + Math.random() * 0.7
-        });
-      }
-    }
-  }
-
-  function charFromDensity(d) {
-    if (d < 0.05) return ' ';
-    if (d < 0.12) return '·';
-    if (d < 0.22) return CHARS_SPARSE[Math.floor(d * 40) % CHARS_SPARSE.length];
-    if (d < 0.38) return CHARS_GRID[Math.floor(d * 30) % CHARS_GRID.length];
-    if (d < 0.52) return CHARS_MID[Math.floor(d * 20) % CHARS_MID.length];
-    if (d < 0.68) return CHARS_GLITCH[Math.floor(d * 15) % CHARS_GLITCH.length];
-    if (d < 0.82) return CHARS_DENSE[Math.floor(d * 10) % CHARS_DENSE.length];
-    return '█';
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.font = '10px "DM Mono", "Courier New", monospace';
-
-    const charW = 11;
-    const charH = 18;
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const cell = cells[r][c];
-        const d = morphosisNoise(c, r, t + cell.phase * 0.1);
-
-        // Smooth opacity transition
-        const targetOp = d * 0.08 + 0.01;
-        cell.opacity += (targetOp - cell.opacity) * 0.04;
-
-        const ch = charFromDensity(d + Math.sin(t * 0.3 + cell.phase) * 0.05);
-        if (ch !== ' ' && cell.opacity > 0.005) {
-          ctx.fillStyle = `rgba(10, 10, 10, ${cell.opacity})`;
-          ctx.fillText(ch, c * charW, r * charH + charH - 3);
-        }
-      }
-    }
-    t += 0.008;
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  draw();
-})();
-
-
-// ══════════════════════════════════════════════════
-//  MORPHOSIS ASCII ART — Facade section generator
-// ══════════════════════════════════════════════════
-(function() {
-  const el = document.getElementById('morphosis-ascii');
-  const COLS = 120;
-  const ROWS = 22;
-
-  // Draw a Morphosis-style perforated facade
-  const lines = [];
-  const panelRows = [2,3,4, 8,9,10, 14,15,16, 20,21];
-  const panelCols = Array.from({length: 15}, (_, i) => i * 8 + 4);
-
-  for (let r = 0; r < ROWS; r++) {
-    let line = '';
-    for (let c = 0; c < COLS; c++) {
-      // Structural frame
-      if (c === 0 || c === COLS - 1)        { line += '║'; continue; }
-      if (r === 0)                           { line += (c % 8 === 0) ? '╦' : '═'; continue; }
-      if (r === ROWS - 1)                   { line += (c % 8 === 0) ? '╩' : '═'; continue; }
-      if (c % 8 === 0 && r > 0 && r < ROWS-1) {
-        line += (panelRows.includes(r)) ? '╫' : '║';
-        continue;
-      }
-      // Panel zones — perforations
-      if (panelRows.includes(r)) {
-        const panelX = c % 8;
-        if (panelX === 1 || panelX === 3 || panelX === 5) {
-          const hash = (c * 7 + r * 13 + Math.floor(c/8) * 3) % 17;
-          if (hash < 4)       line += '▪';
-          else if (hash < 8)  line += '◆';
-          else if (hash < 11) line += '·';
-          else if (hash < 14) line += '░';
-          else                line += ' ';
-        } else if (panelX === 2 || panelX === 4 || panelX === 6) {
-          const hash2 = (c * 11 + r * 7) % 13;
-          if (hash2 < 3)      line += '▒';
-          else if (hash2 < 6) line += '▓';
-          else if (hash2 < 9) line += '░';
-          else                line += '·';
-        } else {
-          line += '─';
-        }
-        continue;
-      }
-      // In-between rows — horizontal members
-      if (c % 8 !== 0) {
-        if (r % 2 === 0) line += '─';
-        else {
-          const h = (c * 5 + r * 11) % 7;
-          line += h < 2 ? '·' : ' ';
-        }
-      } else {
-        line += '║';
-      }
-    }
-    lines.push(line);
-  }
-
-  el.textContent = lines.join('\n');
-})();
-
-
-// ══════════════════════════════════════════════════
-//  FORCE DIAGRAM — Tooltip interaction
-// ══════════════════════════════════════════════════
-(function() {
-  const svg = document.getElementById('force-svg');
-  const tooltip = document.getElementById('tooltip');
-  const ttBg   = document.getElementById('tt-bg');
-  const ttName = document.getElementById('tt-name');
-  const ttSig  = document.getElementById('tt-sig');
-  const ttOct  = document.getElementById('tt-oct');
-
-  const nodes = svg.querySelectorAll('.arch-node');
-
-  nodes.forEach(node => {
-    node.style.cursor = 'pointer';
-    node.addEventListener('mouseenter', (e) => {
-      const rect = svg.getBoundingClientRect();
-      const svgRect = svg.getBoundingClientRect();
-      const vbW = 480, vbH = 320;
-      const scaleX = vbW / svgRect.width;
-      const scaleY = vbH / svgRect.height;
-
-      // Get node circle center
-      const circle = node.querySelector('circle:last-of-type');
-      const cx = parseFloat(circle.getAttribute('cx'));
-      const cy = parseFloat(circle.getAttribute('cy'));
-
-      const name = node.dataset.name;
-      const sig  = node.dataset.sig;
-      const oct  = node.dataset.oct;
-
-      let tx = cx + 20;
-      let ty = cy - 30;
-      if (tx + 165 > 480) tx = cx - 175;
-      if (ty < 10) ty = cy + 15;
-
-      ttBg.setAttribute('x', tx);
-      ttBg.setAttribute('y', ty);
-      ttBg.setAttribute('stroke', node.dataset.col);
-
-      ttName.setAttribute('x', tx + 10);
-      ttName.setAttribute('y', ty + 18);
-      ttName.textContent = name;
-
-      ttSig.setAttribute('x', tx + 10);
-      ttSig.setAttribute('y', ty + 33);
-      ttSig.textContent = sig;
-
-      ttOct.setAttribute('x', tx + 10);
-      ttOct.setAttribute('y', ty + 46);
-      ttOct.textContent = oct;
-
-      tooltip.setAttribute('opacity', '1');
+    // edges
+    edges.forEach(([a,b])=>{
+      const na=nodes.find(n=>n.id===a),nb=nodes.find(n=>n.id===b);
+      const pa=px(na),pb=px(nb);
+      const act=hov&&(hov.id===a||hov.id===b);
+      cx.beginPath();cx.moveTo(pa.x,pa.y);cx.lineTo(pb.x,pb.y);
+      cx.strokeStyle=act?'rgba(232,78,27,0.7)':'rgba(160,150,140,0.3)';
+      cx.lineWidth=act?1.5:0.7;
+      cx.setLineDash(act?[]:[2,4]);
+      cx.stroke();cx.setLineDash([]);
     });
 
-    node.addEventListener('mouseleave', () => {
-      tooltip.setAttribute('opacity', '0');
+    // nodes
+    nodes.forEach(n=>{
+      const p=px(n),isH=hov&&hov.id===n.id;
+      const pulse=isH?n.r+Math.sin(t*0.08)*3:n.r;
+      // glow ring
+      cx.beginPath();cx.arc(p.x,p.y,pulse+7,0,Math.PI*2);
+      cx.fillStyle=n.c+(isH?'30':'12');cx.fill();
+      // main dot
+      cx.beginPath();cx.arc(p.x,p.y,pulse,0,Math.PI*2);
+      cx.fillStyle=isH?n.c:n.c+'cc';cx.fill();
+      // label
+      cx.font=`${isH?500:400} ${isH?11:10}px 'DM Mono',monospace`;
+      cx.fillStyle=isH?'#1a1612':'#8a8070';
+      cx.textAlign='center';
+      cx.fillText(n.label,p.x,p.y+4);
+      if(isH){
+        cx.font=`400 9px 'DM Mono',monospace`;
+        cx.fillStyle=n.c;
+        cx.fillText(n.full,p.x,p.y+pulse+16);
+      }
     });
+    t++;requestAnimationFrame(draw);
+  }
+
+  cv.addEventListener('mousemove',e=>{
+    const r=cv.getBoundingClientRect();
+    const mx=e.clientX-r.left,my=e.clientY-r.top;
+    hov=null;
+    nodes.forEach(n=>{const p=px(n);if(Math.hypot(mx-p.x,my-p.y)<n.r+10)hov=n;});
+    cv.style.cursor=hov?'pointer':'crosshair';
   });
+  cv.addEventListener('click',e=>{if(hov)op(null,hov.id);});
+  cv.addEventListener('mouseleave',()=>{hov=null;});
+  window.addEventListener('resize',rsz);
+  rsz();draw();
 })();
 </script>
-
 </body>
 </html>
